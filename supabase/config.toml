@@ -1,0 +1,23 @@
+project_id = "carsystem-prototipo"
+
+# Registro abierto solo para clientes. Una cuenta nueva no tiene ningún rol interno.
+[auth]
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+enable_confirmations = false
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+
+# Funciones públicas: admiten la clave pública y aplican sus propios controles.
+[functions.crear-solicitud]
+verify_jwt = false
+
+[functions.consultar-seguimiento]
+verify_jwt = false
+
+[functions.simular-pago]
+verify_jwt = false

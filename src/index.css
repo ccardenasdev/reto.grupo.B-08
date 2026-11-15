@@ -1,0 +1,88 @@
+@import '@fontsource-variable/archivo/wdth.css';
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-papel: #f5f3ee;
+  --color-tinta: #1b1e22;
+  --color-grafito: #2b3036;
+  --color-linea: #d9d5cb;
+  --color-suave: #5d636b;
+  --color-senal: #c2410c;
+  --color-senal-oscuro: #9a3412;
+  --color-ok: #1f6f43;
+  --color-ok-fondo: #e0f0e6;
+  --color-aviso: #8a5a00;
+  --color-aviso-fondo: #fbeecb;
+  --color-asesor: #1e4f8a;
+  --color-asesor-fondo: #e0ebf7;
+  --color-peligro: #b42318;
+  --color-peligro-fondo: #fde8e6;
+  --color-wa: #0f7a3f;
+  --color-wa-oscuro: #0b5e30;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-papel text-tinta font-sans antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-stretch: 88%;
+    @apply font-bold tracking-tight;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-senal;
+  }
+}
+
+@layer components {
+  .btn-primario,
+  .btn-secundario,
+  .btn-peligro {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primario {
+    @apply bg-senal text-white hover:bg-senal-oscuro;
+  }
+  .btn-secundario {
+    @apply border border-grafito bg-white text-grafito hover:bg-papel;
+  }
+  .btn-peligro {
+    @apply border border-peligro bg-white text-peligro hover:bg-peligro-fondo;
+  }
+  .campo {
+    @apply block w-full min-h-11 rounded-md border border-linea bg-white px-3 py-2 text-base text-tinta;
+  }
+  .etiqueta {
+    @apply mb-1 block text-sm font-semibold;
+  }
+  .tarjeta {
+    @apply rounded-lg border border-linea bg-white;
+  }
+  .sello {
+    @apply inline-flex items-center rounded px-2 py-0.5 text-xs font-semibold;
+  }
+  .error-campo {
+    @apply mt-1 text-sm text-peligro;
+  }
+  .contenedor {
+    @apply mx-auto w-full max-w-6xl px-4;
+  }
+  /* Respeta la zona de gestos de los teléfonos con pantalla completa. */
+  .nav-movil {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  /* Campo trampa: fuera de la vista, sin display:none para que los bots lo llenen. */
+  .trampa {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+}
