@@ -1,0 +1,52 @@
+{
+  "name": "Carsystem Repuestos · Componente 8 (ROAS + Seguimiento SLA)",
+  "version": 1,
+  "flow": [
+    {
+      "id": 1,
+      "module": "gateway:CustomWebHook",
+      "label": "Webhook API Carsystem (ROAS / SLA Seguimiento)",
+      "parameters": {
+        "hook": "carsystem-c8-webhook",
+        "maxResults": 1
+      }
+    },
+    {
+      "id": 2,
+      "module": "builtin:BasicRouter",
+      "label": "Enrutador por tipo de evento",
+      "routes": [
+        {
+          "condition": "evento == 'alerta_roas_bajo_umbral'",
+          "steps": [
+            {
+              "id": 3,
+              "module": "slack_or_whatsapp:SendAlert",
+              "label": "Alerta a Marketing: ROAS bajo umbral",
+              "message": "Alerta ROAS {{1.campana_id}} ({{1.nombre}}): ROAS actual {{1.roas_actual}}x < umbral {{1.roas_umbral_minimo}}x. Sugerencia: {{1.accion_sugerida}}"
+            },
+            {
+              "id": 4,
+              "module": "google-sheets:AddRow",
+              "label": "Bitácora de alertas ROAS"
+            }
+          ]
+        },
+        {
+          "condition": "evento == 'seguimiento_sla_vencido' AND mensaje_numero <= 2",
+          "steps": [
+            {
+              "id": 5,
+              "module": "whatsapp:SendTemplate",
+              "label": "Recordatorio A/B al cliente (máximo 2 mensajes)",
+              "sla_produccion_minutos": 120,
+              "sla_prueba_jurado_minutos": 2,
+              "max_mensajes": 2,
+              "template": "Solicitud {{1.solicitud_codigo}} ({{1.regla_segmento}}): mensaje {{1.mensaje_numero}}/2"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

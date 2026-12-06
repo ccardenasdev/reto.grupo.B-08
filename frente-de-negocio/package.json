@@ -1,0 +1,14 @@
+{
+  "name": "carsystem-negocio-c8",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Componente 8 · Frente de negocio (Marketing Digital, Contenidos Digitales y E-Commerce) basado en Carsystem Repuestos (reto.grupo.B-08).",
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}
