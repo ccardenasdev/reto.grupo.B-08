@@ -83,7 +83,7 @@ function Formulario() {
   const [cargando, setCargando] = useState(false)
 
   const ingresar = async () => {
-    const r = await supabase.auth.signInWithPassword({ email: correo.trim(), password: clave })
+    const r = await supabase.auth.signInWithPassword({ email: correo.trim(), password: clave.normalize('NFC') })
     if (r.error) setError('Correo o contraseña incorrectos.')
   }
 
@@ -95,7 +95,7 @@ function Formulario() {
     if (clave.length < 8) return setError('La contraseña debe tener al menos 8 caracteres.')
     if (!autoriza) return setError('Debes autorizar el tratamiento de datos para crear la cuenta.')
 
-    const r = await supabase.auth.signUp({ email: correo.trim(), password: clave })
+    const r = await supabase.auth.signUp({ email: correo.trim(), password: clave.normalize('NFC') })
     if (r.error) return setError('No pudimos crear la cuenta. Revisa el correo o intenta con otro.')
     if (!r.data.session) return setAviso('Revisa tu correo para confirmar la cuenta y vuelve a ingresar.')
 
