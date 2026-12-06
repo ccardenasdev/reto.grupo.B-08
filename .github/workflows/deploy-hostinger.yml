@@ -1,4 +1,5 @@
-# Publica la app en el VPS de Hostinger cada vez que se sube algo a main.
+# Publica la app en el VPS de Hostinger solo cuando se hace merge de un pull request a main.
+# Un push directo a main NO publica; un pull request cerrado sin merge tampoco.
 # Compila en GitHub, sube dist/ por SSH a una carpeta nueva y cambia el enlace
 # "current" al final: si algo falla a medio camino, la versión anterior sigue en línea.
 #
@@ -14,9 +15,9 @@
 name: Publicar en Hostinger
 
 on:
-  push:
+  pull_request:
+    types: [closed]
     branches: [main]
-  workflow_dispatch:
 
 concurrency:
   group: deploy-hostinger
@@ -27,14 +28,18 @@ permissions:
 
 jobs:
   deploy:
-    if: vars.VPS_HOST != ''
+    if: github.event.pull_request.merged == true && vars.VPS_HOST != ''
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: produccion
     env:
       VPS_PORT: ${{ vars.VPS_PORT || '22' }}
+      MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
     steps:
+      # El commit que quedó en main tras el merge, no la rama del pull request.
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
 
       - uses: actions/setup-node@v4
         with:
@@ -71,7 +76,7 @@ jobs:
         env:
           BASE: ${{ secrets.VPS_PATH }}
         run: |
-          RELEASE="$BASE/releases/$(date -u +%Y%m%d%H%M%S)-${GITHUB_SHA::7}"
+          RELEASE="$BASE/releases/$(date -u +%Y%m%d%H%M%S)-${MERGE_SHA::7}"
           echo "RELEASE=$RELEASE" >> "$GITHUB_ENV"
           ssh vps "mkdir -p '$RELEASE'"
           rsync -az --delete dist/ "vps:$RELEASE/"
