@@ -1,0 +1,90 @@
+# Publica la app en el VPS de Hostinger cada vez que se sube algo a main.
+# Compila en GitHub, sube dist/ por SSH a una carpeta nueva y cambia el enlace
+# "current" al final: si algo falla a medio camino, la versión anterior sigue en línea.
+#
+# Secretos necesarios (GitHub → Settings → Secrets and variables → Actions):
+#   (VPS_HOST va en la pestaña Variables: mientras no exista, el workflow no corre)
+#   VPS_USER            usuario SSH (no root)
+#   VPS_SSH_KEY         llave privada SSH (la pública va en ~/.ssh/authorized_keys del VPS)
+#   VPS_KNOWN_HOSTS     salida de: ssh-keyscan -p <puerto> <host>
+#   VPS_PATH            carpeta base, ej. /var/www/carsystem
+#   VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY, VITE_WHATSAPP_NUMBER
+# Variables (pestaña Variables): VPS_HOST (IP o dominio del VPS), VPS_PORT (opcional, 22)
+
+name: Publicar en Hostinger
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-hostinger
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: vars.VPS_HOST != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: produccion
+    env:
+      VPS_PORT: ${{ vars.VPS_PORT || '22' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Compilar
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          VITE_WHATSAPP_NUMBER: ${{ secrets.VITE_WHATSAPP_NUMBER }}
+
+      - name: Preparar SSH
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "${{ secrets.VPS_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<EOF
+          Host vps
+            HostName ${{ vars.VPS_HOST }}
+            User ${{ secrets.VPS_USER }}
+            Port ${VPS_PORT}
+            IdentityFile ~/.ssh/id_deploy
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+          EOF
+
+      - name: Subir versión
+        env:
+          BASE: ${{ secrets.VPS_PATH }}
+        run: |
+          RELEASE="$BASE/releases/$(date -u +%Y%m%d%H%M%S)-${GITHUB_SHA::7}"
+          echo "RELEASE=$RELEASE" >> "$GITHUB_ENV"
+          ssh vps "mkdir -p '$RELEASE'"
+          rsync -az --delete dist/ "vps:$RELEASE/"
+
+      - name: Activar versión
+        env:
+          BASE: ${{ secrets.VPS_PATH }}
+        run: |
+          ssh vps "set -e
+            ln -sfn '$RELEASE' '$BASE/current.tmp'
+            mv -Tf '$BASE/current.tmp' '$BASE/current'
+            cd '$BASE/releases' && ls -1t | tail -n +6 | xargs -r rm -rf"
+
+      - name: Limpiar llave
+        if: always()
+        run: rm -f ~/.ssh/id_deploy
