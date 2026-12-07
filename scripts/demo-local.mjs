@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto'
 import http from 'node:http'
 import { manejarSeguimiento } from '../supabase/functions/_shared/consultar-seguimiento.ts'
 import { manejarCrearSolicitud } from '../supabase/functions/_shared/crear-solicitud.ts'
+import { manejarMake } from '../supabase/functions/_shared/negocio-make.ts'
 import { manejarSimularPago } from '../supabase/functions/_shared/simular-pago.ts'
 import { como, crearBase, USUARIOS } from '../tests/db/harness.ts'
 
@@ -55,13 +56,22 @@ const TIPOS = {
   p_estado: 'public.estado_solicitud', p_canal: 'public.canal_solicitud', p_tipo: 'public.tipo_movimiento',
   p_motivo: 'text', p_sku: 'text', p_porcentaje: 'numeric', p_cantidad: 'integer',
   p_aprobar: 'boolean', p_disponible: 'boolean', p_activo: 'boolean',
+  p_version: 'text', p_dataset: 'text', p_filas: 'jsonb', p_excluidas: 'text[]', p_accion: 'text',
+  p_roas_simulado: 'numeric', p_eventos: 'jsonb',
 }
+
+// Un arreglo JSON se pasa a text[] como literal de Postgres: {"a","b"}.
+const literalArreglo = (a) => `{${a.map((x) => `"${String(x).replace(/["\\]/g, '\\$&')}"`).join(',')}}`
 
 async function llamarRpc(actor, nombre, args) {
   if (!/^[a-z_]+$/.test(nombre) || Object.keys(args).some((k) => !TIPOS[k])) return { error: 'datos_invalidos', rows: [] }
   const claves = Object.keys(args)
   const lista = claves.map((k, i) => `${k} => $${i + 1}::${TIPOS[k]}`).join(', ')
-  const valores = claves.map((k) => (typeof args[k] === 'object' && args[k] !== null ? JSON.stringify(args[k]) : args[k]))
+  const valores = claves.map((k) => {
+    const v = args[k]
+    if (TIPOS[k] === 'text[]' && Array.isArray(v)) return literalArreglo(v)
+    return typeof v === 'object' && v !== null ? JSON.stringify(v) : v
+  })
   return como(db, actor, `select public.${nombre}(${lista}) as r`, valores)
 }
 
@@ -82,10 +92,23 @@ const deps = {
   },
 }
 
+// Make: sin MAKE_WEBHOOK_URL los avisos van al receptor local, como en producción sin la URL.
+const comoResultado = (r) => (r.error ? { data: null, error: { message: r.error } } : { data: r.rows[0].r, error: null })
+const depsMake = {
+  rpcComoUsuario: async (token, nombre, args) => {
+    const p = leerToken(token)
+    return comoResultado(await llamarRpc(p ? { rol: 'authenticated', uid: p.sub, aal: p.aal } : { rol: 'anon' }, nombre, args))
+  },
+  rpcServicio: async (nombre, args) => comoResultado(await llamarRpc({ rol: 'service_role' }, nombre, args)),
+  origenes: [ORIGEN],
+  webhookUrl: process.env.MAKE_WEBHOOK_URL ?? '',
+}
+
 const MANEJADORES = {
-  'crear-solicitud': manejarCrearSolicitud,
-  'consultar-seguimiento': manejarSeguimiento,
-  'simular-pago': manejarSimularPago,
+  'crear-solicitud': (p) => manejarCrearSolicitud(p, deps),
+  'consultar-seguimiento': (p) => manejarSeguimiento(p, deps),
+  'simular-pago': (p) => manejarSimularPago(p, deps),
+  'negocio-make': (p) => manejarMake(p, depsMake),
 }
 
 const leer = (req) =>
@@ -113,7 +136,7 @@ async function atender(req, res, cuerpo) {
       },
       body: cuerpo,
     })
-    const r = await manejador(peticion, deps)
+    const r = await manejador(peticion)
     return enviar(r.status, await r.json())
   }
 

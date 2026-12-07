@@ -21,3 +21,7 @@ verify_jwt = false
 
 [functions.simular-pago]
 verify_jwt = false
+
+# Exige sesión: la base valida el token del usuario (gerencia o dueño con MFA) antes de avisar a Make.
+[functions.negocio-make]
+verify_jwt = false
