@@ -1,0 +1,3230 @@
+{
+  "_nota": "Resultados del módulo original frente-de-negocio (retirado del repositorio). Las pruebas de paridad comparan el motor portado contra estos valores. No editar a mano.",
+  "generado_en": "2026-12-07T05:03:26.216Z",
+  "cartera_rfm": {
+    "segmentos": [
+      {
+        "segmento": "Campeones (Talleres Recurrentes)",
+        "clientes": 3,
+        "frecuencia_total": 33,
+        "monto_total_cop": 17910000,
+        "margen_total_cop": 5988700,
+        "recencia_promedio_dias": 7,
+        "ticket_promedio_cop": 542727,
+        "valor_promedio_cliente_cop": 5970000,
+        "participacion_pct": 72.5
+      },
+      {
+        "segmento": "Potenciales / Frecuentes",
+        "clientes": 3,
+        "frecuencia_total": 10,
+        "monto_total_cop": 4105000,
+        "margen_total_cop": 1396950,
+        "recencia_promedio_dias": 21.7,
+        "ticket_promedio_cop": 410500,
+        "valor_promedio_cliente_cop": 1368333,
+        "participacion_pct": 16.6
+      },
+      {
+        "segmento": "Una Compra / En Riesgo",
+        "clientes": 4,
+        "frecuencia_total": 6,
+        "monto_total_cop": 2678000,
+        "margen_total_cop": 838900,
+        "recencia_promedio_dias": 52.3,
+        "ticket_promedio_cop": 446333,
+        "valor_promedio_cliente_cop": 669500,
+        "participacion_pct": 10.8
+      }
+    ],
+    "valor_por_tipo": [
+      {
+        "tipo_cliente": "taller",
+        "clientes": 5,
+        "compras_totales": 41,
+        "monto_total_cop": 22080000,
+        "margen_total_cop": 7331000,
+        "ticket_promedio_cop": 538537,
+        "participacion_pct": 89.4
+      },
+      {
+        "tipo_cliente": "particular",
+        "clientes": 5,
+        "compras_totales": 8,
+        "monto_total_cop": 2613000,
+        "margen_total_cop": 893550,
+        "ticket_promedio_cop": 326625,
+        "participacion_pct": 10.6
+      }
+    ],
+    "total_clientes": 10,
+    "segmentos_count": 3,
+    "monto_total_cop": 24693000,
+    "orden": [
+      "CLI-T01",
+      "CLI-T02",
+      "CLI-T03",
+      "CLI-T04",
+      "CLI-P01",
+      "CLI-T05",
+      "CLI-P02",
+      "CLI-P05",
+      "CLI-P03",
+      "CLI-P04"
+    ]
+  },
+  "indicadores_base": {
+    "solicitudes": [
+      {
+        "estado": "precio_enviado",
+        "canal": "whatsapp",
+        "tipo_cliente": "taller",
+        "con_campana": true,
+        "recibida_at": "2026-12-07T04:38:26.228Z",
+        "precio_enviado_at": "2026-12-07T05:03:26.228Z",
+        "alerta_make_at": null,
+        "mensajes_enviados": 1,
+        "skus": 1
+      },
+      {
+        "estado": "recibida",
+        "canal": "web",
+        "tipo_cliente": "particular",
+        "con_campana": true,
+        "recibida_at": "2026-12-07T04:59:26.228Z",
+        "precio_enviado_at": null,
+        "alerta_make_at": null,
+        "mensajes_enviados": 0,
+        "skus": 1
+      }
+    ],
+    "avisos_sla_total": 0,
+    "esperado": {
+      "reto_contexto": {
+        "cotizaciones_base": 96,
+        "perdidas_base": 52,
+        "tasa_cierre_base_pct": 45.8,
+        "mediana_horas_base": 4,
+        "inv_hoja_unidades": 284,
+        "inv_fisicas_unidades": 127,
+        "inv_criticos_actual": 3,
+        "inv_reordenar_actual": 2,
+        "cumplidos": 7,
+        "total": 9
+      },
+      "indicadores": [
+        {
+          "num": 1,
+          "id": "tiempo_respuesta",
+          "nombre": "Tiempo de respuesta",
+          "formula": "MEDIAN(horas hasta enviar precio)",
+          "linea_base": "4,0 h (mediana caso; 77 % cierre ≤4 h)",
+          "meta": "< 4,0 h (2 min prueba jurado)",
+          "actual_mesa": "0.42 h (25 min)",
+          "valor_numerico": 0.42,
+          "estado": "cumple"
+        },
+        {
+          "num": 2,
+          "id": "respuestas_automaticas",
+          "nombre": "Respuestas automáticas",
+          "formula": "Cobertura IA Gemini v3.0 + SLA Make",
+          "linea_base": "0 % (manual sin IA ni webhooks)",
+          "meta": "La mesa (≥ 80 %)",
+          "actual_mesa": "100 % (14 KB · 50 % SLA)",
+          "valor_numerico": 100,
+          "estado": "cumple"
+        },
+        {
+          "num": 3,
+          "id": "tasa_cierre",
+          "nombre": "Tasa de cierre (COT-01)",
+          "formula": "Ventas o aprobadas / Cotizaciones cerradas",
+          "linea_base": "45,8 % (44 de 96; 52 perdidas)",
+          "meta": "≥ 45,8 %",
+          "actual_mesa": "42.6 %",
+          "valor_numerico": 42.6,
+          "estado": "atencion"
+        },
+        {
+          "num": 4,
+          "id": "cotizaciones_con_canal",
+          "nombre": "Cotizaciones con canal",
+          "formula": "Solicitudes con canal válido / Total",
+          "linea_base": "73 consultas sin vincular (histórico)",
+          "meta": "100 %",
+          "actual_mesa": "100 % (2/2 · 2 con ?c=)",
+          "valor_numerico": 100,
+          "estado": "cumple"
+        },
+        {
+          "num": 5,
+          "id": "recuperadas_recordatorio",
+          "nombre": "Recuperadas tras recordatorio",
+          "formula": "Conversiones A/B + avisos Make (máx. 2 msg)",
+          "linea_base": "0 (7 perdidas por \"Sin seguimiento\")",
+          "meta": "Recuperación activa ≤ 2 mensajes",
+          "actual_mesa": "26 recup. (32.5 %) · 0 avisos Make",
+          "valor_numerico": 26,
+          "estado": "cumple"
+        },
+        {
+          "num": 6,
+          "id": "venta_cruzada",
+          "nombre": "Venta cruzada",
+          "formula": "Pedidos E-Commerce con ≥ 2 SKUs distintos",
+          "linea_base": "Sin registro (1 SKU por venta)",
+          "meta": "Habilitada en E-Commerce",
+          "actual_mesa": "0 pedidos (0 %)",
+          "valor_numerico": 0,
+          "estado": "en_curso"
+        },
+        {
+          "num": 7,
+          "id": "conversion_segmento",
+          "nombre": "Conversión por segmento",
+          "formula": "Taller (crédito) vs Particular (1 compra)",
+          "linea_base": "45,8 % global sin segmentar",
+          "meta": "Trazabilidad y mejora por segmento",
+          "actual_mesa": "Taller 100 % · Part. 100 %",
+          "valor_numerico": 2,
+          "estado": "cumple"
+        },
+        {
+          "num": 8,
+          "id": "roas_campana",
+          "nombre": "ROAS por campaña",
+          "formula": "Valor ventas atribuidas / Inversión pauta",
+          "linea_base": "CMP-01: 0.09x · CMP-02: 1.81x (sin ?c=)",
+          "meta": "ROAS ≥ 2.5x (Escenario -20 %)",
+          "actual_mesa": "2.55x global → 3.48x (-20 %)",
+          "valor_numerico": 2.55,
+          "estado": "cumple"
+        },
+        {
+          "num": 9,
+          "id": "conversion_ab",
+          "nombre": "Conversión versión A/B recordatorio",
+          "formula": "Conversiones / Envíos por variante A vs B",
+          "linea_base": "0 % (sin experimento A/B)",
+          "meta": "Gana la versión que convierte mejor",
+          "actual_mesa": "Gana B (42.5 % vs 22.5 %)",
+          "valor_numerico": 42.5,
+          "estado": "cumple"
+        }
+      ],
+      "desglose": {
+        "por_segmento": [
+          {
+            "segmento": "taller",
+            "etiqueta": "Taller (recurrente y a crédito)",
+            "solicitudes_mesa": 1,
+            "activas_o_ganadas": 1,
+            "conversion_mesa_pct": 100,
+            "cuentas_rfm": 5,
+            "compras_rfm": 41,
+            "monto_rfm_cop": 22080000
+          },
+          {
+            "segmento": "particular",
+            "etiqueta": "Particular (una compra)",
+            "solicitudes_mesa": 1,
+            "activas_o_ganadas": 1,
+            "conversion_mesa_pct": 100,
+            "cuentas_rfm": 5,
+            "compras_rfm": 8,
+            "monto_rfm_cop": 2613000
+          }
+        ],
+        "roas_campanas": [
+          {
+            "campana_id": "WA-LANZ01",
+            "nombre": "Lanzamiento Nueva Imagen Carsystem",
+            "canal": "Omnicanal (IG + Story + Correo)",
+            "inversion_cop": 550000,
+            "valor_ventas_cop": 2610000,
+            "roas_base": 4.75,
+            "roas_sim_20": 6.47,
+            "cumple_umbral": true
+          },
+          {
+            "campana_id": "CMP-02",
+            "nombre": "Temporada de lluvias: baterías",
+            "canal": "Instagram y Facebook",
+            "inversion_cop": 850000,
+            "valor_ventas_cop": 1539000,
+            "roas_base": 1.81,
+            "roas_sim_20": 2.47,
+            "cumple_umbral": false
+          },
+          {
+            "campana_id": "CMP-01",
+            "nombre": "Vacaciones: revisa tus frenos",
+            "canal": "Instagram",
+            "inversion_cop": 650000,
+            "valor_ventas_cop": 59000,
+            "roas_base": 0.09,
+            "roas_sim_20": 0.12,
+            "cumple_umbral": false
+          },
+          {
+            "campana_id": "WA-CMP01",
+            "nombre": "WhatsApp Directo: Repuestos con Atribución",
+            "canal": "WhatsApp + Meta Ads",
+            "inversion_cop": 480000,
+            "valor_ventas_cop": 2240000,
+            "roas_base": 4.67,
+            "roas_sim_20": 6.37,
+            "cumple_umbral": true
+          }
+        ],
+        "ab_recordatorio": [
+          {
+            "variante": "A",
+            "nombre": "Variante A · Directa transaccional",
+            "envios": 40,
+            "respuestas": 18,
+            "conversiones": 9,
+            "tasa_respuesta_pct": 45,
+            "tasa_conversion_pct": 22.5
+          },
+          {
+            "variante": "B",
+            "nombre": "Variante B · Consultiva + Beneficio de Segmento",
+            "envios": 40,
+            "respuestas": 29,
+            "conversiones": 17,
+            "tasa_respuesta_pct": 72.5,
+            "tasa_conversion_pct": 42.5
+          }
+        ],
+        "ganadora_ab": {
+          "variante": "B",
+          "nombre": "Variante B · Consultiva + Beneficio de Segmento",
+          "envios": 40,
+          "respuestas": 29,
+          "conversiones": 17,
+          "tasa_respuesta_pct": 72.5,
+          "tasa_conversion_pct": 42.5
+        },
+        "ventas_cruzadas_count": 0,
+        "total_solicitudes": 2
+      }
+    }
+  },
+  "indicadores_ampliado": {
+    "solicitudes": [
+      {
+        "estado": "precio_enviado",
+        "canal": "whatsapp",
+        "tipo_cliente": "taller",
+        "con_campana": true,
+        "recibida_at": "2026-12-07T04:38:26.243Z",
+        "precio_enviado_at": "2026-12-07T05:03:26.243Z",
+        "alerta_make_at": null,
+        "mensajes_enviados": 1,
+        "skus": 1
+      },
+      {
+        "estado": "recibida",
+        "canal": "web",
+        "tipo_cliente": "particular",
+        "con_campana": true,
+        "recibida_at": "2026-12-07T04:59:26.243Z",
+        "precio_enviado_at": null,
+        "alerta_make_at": null,
+        "mensajes_enviados": 0,
+        "skus": 1
+      },
+      {
+        "estado": "perdida",
+        "canal": "whatsapp",
+        "tipo_cliente": "taller",
+        "con_campana": false,
+        "recibida_at": "2026-11-02T10:00:00Z",
+        "precio_enviado_at": null,
+        "alerta_make_at": null,
+        "mensajes_enviados": 0,
+        "skus": 1
+      },
+      {
+        "estado": "entregada",
+        "canal": "web",
+        "tipo_cliente": "particular",
+        "con_campana": true,
+        "recibida_at": "2026-11-03T08:00:00Z",
+        "precio_enviado_at": "2026-11-03T09:30:00Z",
+        "alerta_make_at": null,
+        "mensajes_enviados": 0,
+        "skus": 2
+      },
+      {
+        "estado": "en_revision",
+        "canal": "web",
+        "tipo_cliente": "taller",
+        "con_campana": true,
+        "recibida_at": "2026-11-04T08:00:00Z",
+        "precio_enviado_at": null,
+        "alerta_make_at": "2026-11-04T08:02:00Z",
+        "mensajes_enviados": 1,
+        "skus": 1
+      },
+      {
+        "estado": "precio_enviado",
+        "canal": "mostrador",
+        "tipo_cliente": "taller",
+        "con_campana": false,
+        "recibida_at": "2026-11-05T08:00:00Z",
+        "precio_enviado_at": "2026-11-05T13:00:00Z",
+        "alerta_make_at": null,
+        "mensajes_enviados": 2,
+        "skus": 3
+      },
+      {
+        "estado": "recibida",
+        "canal": "",
+        "tipo_cliente": "particular",
+        "con_campana": false,
+        "recibida_at": "2026-11-06T08:00:00Z",
+        "precio_enviado_at": null,
+        "alerta_make_at": null,
+        "mensajes_enviados": 0,
+        "skus": 1
+      },
+      {
+        "estado": "aprobada",
+        "canal": "instagram",
+        "tipo_cliente": "particular",
+        "con_campana": true,
+        "recibida_at": "2026-11-07T08:00:00Z",
+        "precio_enviado_at": "2026-11-07T08:45:00Z",
+        "alerta_make_at": "2026-11-07T08:02:00Z",
+        "mensajes_enviados": 1,
+        "skus": 2
+      }
+    ],
+    "avisos_sla_total": 2,
+    "esperado": {
+      "reto_contexto": {
+        "cotizaciones_base": 96,
+        "perdidas_base": 52,
+        "tasa_cierre_base_pct": 45.8,
+        "mediana_horas_base": 4,
+        "inv_hoja_unidades": 284,
+        "inv_fisicas_unidades": 127,
+        "inv_criticos_actual": 3,
+        "inv_reordenar_actual": 2,
+        "cumplidos": 7,
+        "total": 9
+      },
+      "indicadores": [
+        {
+          "num": 1,
+          "id": "tiempo_respuesta",
+          "nombre": "Tiempo de respuesta",
+          "formula": "MEDIAN(horas hasta enviar precio)",
+          "linea_base": "4,0 h (mediana caso; 77 % cierre ≤4 h)",
+          "meta": "< 4,0 h (2 min prueba jurado)",
+          "actual_mesa": "0.75 h (45 min)",
+          "valor_numerico": 0.75,
+          "estado": "cumple"
+        },
+        {
+          "num": 2,
+          "id": "respuestas_automaticas",
+          "nombre": "Respuestas automáticas",
+          "formula": "Cobertura IA Gemini v3.0 + SLA Make",
+          "linea_base": "0 % (manual sin IA ni webhooks)",
+          "meta": "La mesa (≥ 80 %)",
+          "actual_mesa": "100 % (14 KB · 50 % SLA)",
+          "valor_numerico": 100,
+          "estado": "cumple"
+        },
+        {
+          "num": 3,
+          "id": "tasa_cierre",
+          "nombre": "Tasa de cierre (COT-01)",
+          "formula": "Ventas o aprobadas / Cotizaciones cerradas",
+          "linea_base": "45,8 % (44 de 96; 52 perdidas)",
+          "meta": "≥ 45,8 %",
+          "actual_mesa": "44.4 %",
+          "valor_numerico": 44.4,
+          "estado": "atencion"
+        },
+        {
+          "num": 4,
+          "id": "cotizaciones_con_canal",
+          "nombre": "Cotizaciones con canal",
+          "formula": "Solicitudes con canal válido / Total",
+          "linea_base": "73 consultas sin vincular (histórico)",
+          "meta": "100 %",
+          "actual_mesa": "87.5 % (7/8 · 5 con ?c=)",
+          "valor_numerico": 87.5,
+          "estado": "atencion"
+        },
+        {
+          "num": 5,
+          "id": "recuperadas_recordatorio",
+          "nombre": "Recuperadas tras recordatorio",
+          "formula": "Conversiones A/B + avisos Make (máx. 2 msg)",
+          "linea_base": "0 (7 perdidas por \"Sin seguimiento\")",
+          "meta": "Recuperación activa ≤ 2 mensajes",
+          "actual_mesa": "26 recup. (32.5 %) · 2 avisos Make",
+          "valor_numerico": 26,
+          "estado": "cumple"
+        },
+        {
+          "num": 6,
+          "id": "venta_cruzada",
+          "nombre": "Venta cruzada",
+          "formula": "Pedidos E-Commerce con ≥ 2 SKUs distintos",
+          "linea_base": "Sin registro (1 SKU por venta)",
+          "meta": "Habilitada en E-Commerce",
+          "actual_mesa": "3 pedidos (37.5 %)",
+          "valor_numerico": 3,
+          "estado": "cumple"
+        },
+        {
+          "num": 7,
+          "id": "conversion_segmento",
+          "nombre": "Conversión por segmento",
+          "formula": "Taller (crédito) vs Particular (1 compra)",
+          "linea_base": "45,8 % global sin segmentar",
+          "meta": "Trazabilidad y mejora por segmento",
+          "actual_mesa": "Taller 75 % · Part. 100 %",
+          "valor_numerico": 8,
+          "estado": "cumple"
+        },
+        {
+          "num": 8,
+          "id": "roas_campana",
+          "nombre": "ROAS por campaña",
+          "formula": "Valor ventas atribuidas / Inversión pauta",
+          "linea_base": "CMP-01: 0.09x · CMP-02: 1.81x (sin ?c=)",
+          "meta": "ROAS ≥ 2.5x (Escenario -20 %)",
+          "actual_mesa": "2.55x global → 3.48x (-20 %)",
+          "valor_numerico": 2.55,
+          "estado": "cumple"
+        },
+        {
+          "num": 9,
+          "id": "conversion_ab",
+          "nombre": "Conversión versión A/B recordatorio",
+          "formula": "Conversiones / Envíos por variante A vs B",
+          "linea_base": "0 % (sin experimento A/B)",
+          "meta": "Gana la versión que convierte mejor",
+          "actual_mesa": "Gana B (42.5 % vs 22.5 %)",
+          "valor_numerico": 42.5,
+          "estado": "cumple"
+        }
+      ],
+      "desglose": {
+        "por_segmento": [
+          {
+            "segmento": "taller",
+            "etiqueta": "Taller (recurrente y a crédito)",
+            "solicitudes_mesa": 4,
+            "activas_o_ganadas": 3,
+            "conversion_mesa_pct": 75,
+            "cuentas_rfm": 5,
+            "compras_rfm": 41,
+            "monto_rfm_cop": 22080000
+          },
+          {
+            "segmento": "particular",
+            "etiqueta": "Particular (una compra)",
+            "solicitudes_mesa": 4,
+            "activas_o_ganadas": 4,
+            "conversion_mesa_pct": 100,
+            "cuentas_rfm": 5,
+            "compras_rfm": 8,
+            "monto_rfm_cop": 2613000
+          }
+        ],
+        "roas_campanas": [
+          {
+            "campana_id": "WA-LANZ01",
+            "nombre": "Lanzamiento Nueva Imagen Carsystem",
+            "canal": "Omnicanal (IG + Story + Correo)",
+            "inversion_cop": 550000,
+            "valor_ventas_cop": 2610000,
+            "roas_base": 4.75,
+            "roas_sim_20": 6.47,
+            "cumple_umbral": true
+          },
+          {
+            "campana_id": "CMP-02",
+            "nombre": "Temporada de lluvias: baterías",
+            "canal": "Instagram y Facebook",
+            "inversion_cop": 850000,
+            "valor_ventas_cop": 1539000,
+            "roas_base": 1.81,
+            "roas_sim_20": 2.47,
+            "cumple_umbral": false
+          },
+          {
+            "campana_id": "CMP-01",
+            "nombre": "Vacaciones: revisa tus frenos",
+            "canal": "Instagram",
+            "inversion_cop": 650000,
+            "valor_ventas_cop": 59000,
+            "roas_base": 0.09,
+            "roas_sim_20": 0.12,
+            "cumple_umbral": false
+          },
+          {
+            "campana_id": "WA-CMP01",
+            "nombre": "WhatsApp Directo: Repuestos con Atribución",
+            "canal": "WhatsApp + Meta Ads",
+            "inversion_cop": 480000,
+            "valor_ventas_cop": 2240000,
+            "roas_base": 4.67,
+            "roas_sim_20": 6.37,
+            "cumple_umbral": true
+          }
+        ],
+        "ab_recordatorio": [
+          {
+            "variante": "A",
+            "nombre": "Variante A · Directa transaccional",
+            "envios": 40,
+            "respuestas": 18,
+            "conversiones": 9,
+            "tasa_respuesta_pct": 45,
+            "tasa_conversion_pct": 22.5
+          },
+          {
+            "variante": "B",
+            "nombre": "Variante B · Consultiva + Beneficio de Segmento",
+            "envios": 40,
+            "respuestas": 29,
+            "conversiones": 17,
+            "tasa_respuesta_pct": 72.5,
+            "tasa_conversion_pct": 42.5
+          }
+        ],
+        "ganadora_ab": {
+          "variante": "B",
+          "nombre": "Variante B · Consultiva + Beneficio de Segmento",
+          "envios": 40,
+          "respuestas": 29,
+          "conversiones": 17,
+          "tasa_respuesta_pct": 72.5,
+          "tasa_conversion_pct": 42.5
+        },
+        "ventas_cruzadas_count": 3,
+        "total_solicitudes": 8
+      }
+    }
+  },
+  "marketing": [
+    {
+      "opciones": {
+        "recorteInversionPct": 20,
+        "segmento": "todos",
+        "palanca": "aversion_perdida_sla"
+      },
+      "claves": {
+        "resumen_pauta": {
+          "campanas_con_roas": 4,
+          "inversion_total_cop": 2530000,
+          "ventas_pauta": 20,
+          "valor_ventas_pauta_cop": 6448000,
+          "costo_por_venta_global_cop": 126500,
+          "roas_global": 2.55
+        },
+        "simulacion_recorte": {
+          "recorte_pct": 20,
+          "palanca": "Aversión a la pérdida + SLA ≤ 4 h (Make 2 min)",
+          "inversion_total_cop": 2024000,
+          "ahorro_inversion_cop": 506000,
+          "ventas_proyectadas": 22,
+          "valor_ventas_proyectado_cop": 7036058,
+          "costo_por_venta_cop": 92000,
+          "roas_proyectado": 3.48
+        },
+        "alertas_roas": [
+          {
+            "campana_id": "CMP-02",
+            "nombre": "Temporada de lluvias: baterías",
+            "roas": 1.81,
+            "umbral": 2.5,
+            "costo_por_venta_cop": 425000
+          },
+          {
+            "campana_id": "CMP-01",
+            "nombre": "Vacaciones: revisa tus frenos",
+            "roas": 0.09,
+            "umbral": 2.5,
+            "costo_por_venta_cop": 650000
+          }
+        ],
+        "embudo": {
+          "alcance": 104595,
+          "clics": 1733,
+          "mensajes": 492,
+          "cotizaciones": 67,
+          "ventas": 28,
+          "valor_ventas_cop": 11061000
+        },
+        "umbrales": {
+          "costo_max_por_venta_cop": 220000,
+          "roas_umbral_minimo": 2.5,
+          "recorte_simulacion_pct": 20
+        },
+        "palanca_activa": {
+          "id": "aversion_perdida_sla",
+          "nombre": "Aversión a la pérdida + SLA ≤ 4 h (Make 2 min)",
+          "factor_conversion": 1.24,
+          "sesgo": "Aversión a la pérdida y urgencia ética",
+          "descripcion": "En línea base, cotizar en ≤ 4 h logra 77 % de cierre frente a 28 % cuando supera 4 h. Activar alerta Make reduce el abandono por espera."
+        },
+        "psicologia_consumidor": {
+          "perfiles": {
+            "taller": {
+              "segmento": "taller",
+              "titulo": "Taller Mecánico (Recurrente y a Crédito)",
+              "motivacion_central": "Continuidad operativa: cada hora con un carro detenido en elevador cuesta dinero y reputación.",
+              "sesgos_activos": [
+                "Aversión a la pérdida de tiempo (necesita stock físico confirmado ya)",
+                "Efecto anclaje B2B (20 % mayorista > 24 uds y cupo a crédito 15/30 días)",
+                "Confianza por autoridad técnica (referencia fabricante exacta y garantía)"
+              ],
+              "barreras_mentales": [
+                "Incertidumbre sobre inventario real vs hoja desactualizada",
+                "Demora en respuesta (>4 horas hace que compre al competidor)",
+                "Incumplimiento de ruta mañana/tarde (caso PQR-06)"
+              ],
+              "gatillo_ganador": "Stock verificado + Crédito 15/30d + Ruta prioritaria mañana/tarde",
+              "campanas_clave": [
+                "CMP-03",
+                "WA-CMP01",
+                "WA-LANZ01"
+              ]
+            },
+            "particular": {
+              "segmento": "particular",
+              "titulo": "Cliente Particular (Una Compra)",
+              "motivacion_central": "Seguridad familiar y tranquilidad: miedo a vararse o comprar un repuesto incompatible.",
+              "sesgos_activos": [
+                "Aversión al riesgo de error (compatibilidad verificada por asesor)",
+                "Escasez temporal y recompensa inmediata (12 % INAUGURA12 o 5 % bienvenida)",
+                "Transparencia total (conocer domicilio e IVA antes de despachar)"
+              ],
+              "barreras_mentales": [
+                "Miedo a que la pieza no le sirva al conector/año de su carro",
+                "Desconfianza por costos ocultos de domicilio (caso PQR-03)",
+                "Fricción alta al pedirle llenar formularios largos sin orientación"
+              ],
+              "gatillo_ganador": "Diagnóstico visual + Garantía 3–12 meses + Enlace directo ?c=WA-LANZ01",
+              "campanas_clave": [
+                "CMP-01",
+                "CMP-02",
+                "WA-LANZ01",
+                "WA-CMP01"
+              ]
+            }
+          },
+          "palancas": [
+            {
+              "id": "ninguna",
+              "nombre": "Sin palanca extra (solo recorte presupuestal)",
+              "factor_conversion": 1,
+              "sesgo": "Control base",
+              "descripcion": "Ajuste puramente financiero sin intervenir copys, tiempos de respuesta ni oferta."
+            },
+            {
+              "id": "aversion_perdida_sla",
+              "nombre": "Aversión a la pérdida + SLA ≤ 4 h (Make 2 min)",
+              "factor_conversion": 1.24,
+              "sesgo": "Aversión a la pérdida y urgencia ética",
+              "descripcion": "En línea base, cotizar en ≤ 4 h logra 77 % de cierre frente a 28 % cuando supera 4 h. Activar alerta Make reduce el abandono por espera."
+            },
+            {
+              "id": "dolor_especifico",
+              "nombre": "Dolor inmediato + Saliencia atencional en pauta",
+              "factor_conversion": 1.32,
+              "sesgo": "Saliencia atencional / Efecto Zeigarnik",
+              "descripcion": "Reemplazar anuncios genéricos (\"Tenemos repuestos\") por síntomas reales (\"¿No prende en la mañana?\", \"¿Ruidos al frenar?\") multiplica CTR y DMs."
+            },
+            {
+              "id": "anclaje_vigencia",
+              "nombre": "Anclaje de precio + Escasez temporal (INAUGURA12)",
+              "factor_conversion": 1.18,
+              "sesgo": "Efecto anclaje + Principio de escasez",
+              "descripcion": "Mostrar precio tachado + ahorro protegido (12 % lanzamiento o 20 % mayorista >24 uds) acelera la decisión en particulares y talleres."
+            },
+            {
+              "id": "friccion_cero",
+              "nombre": "Fricción cero + Atribución directa (?c=WA-CMP01)",
+              "factor_conversion": 1.28,
+              "sesgo": "Fluidez cognitiva / Menor carga mental",
+              "descripcion": "Eliminar saltos rotos entre anuncio y WhatsApp prellenado con SKU y código de campaña preserva la intención de compra caliente."
+            }
+          ],
+          "etapas_friccion": [
+            {
+              "etapa": "1. Alcance → Clic",
+              "conversion_pct": 1.66,
+              "diagnostico_psicologico": "Ceguera al banner ante avisos genéricos (\"Tenemos repuestos\"). Los síntomas específicos multiplican hasta 10x el alcance.",
+              "antidoto": "Saliencia atencional: abrir con síntoma/dolor real del conductor o urgencia del taller."
+            },
+            {
+              "etapa": "2. Clic → Mensaje",
+              "conversion_pct": 28.4,
+              "diagnostico_psicologico": "Carga cognitiva: si el usuario cae en un chat vacío sin referencia de repuesto, abandona.",
+              "antidoto": "Fluidez cognitiva: enlace directo ?c=WA-CMP01 / ?c=WA-LANZ01 con SKU precargado."
+            },
+            {
+              "etapa": "3. Mensaje → Cotización",
+              "conversion_pct": 13.6,
+              "diagnostico_psicologico": "Fricción por incertidumbre: dudas de compatibilidad o miedo a costos ocultos de envío.",
+              "antidoto": "Certidumbre + transparencia: ficha con año/motor, garantía y domicilio informado antes."
+            },
+            {
+              "etapa": "4. Cotización → Venta",
+              "conversion_pct": 41.8,
+              "diagnostico_psicologico": "Enfriamiento emocional y sesgo de presente: >4 h de espera cae de 77 % a 28 % de cierre.",
+              "antidoto": "SLA Make (2 min jurado / 2 h prod) + Variante B (máx. 2 mensajes) + anclaje INAUGURA12."
+            }
+          ],
+          "rendimiento_por_gatillo": [
+            {
+              "gatillo": "Aversión a la pérdida + Solución llave en mano",
+              "piezas": 1,
+              "alcance": 7700,
+              "interacciones": 261,
+              "clics": 92,
+              "mensajes": 32,
+              "ejemplo": "Temporada de lluvias: que tu batería no te deje varado. Baterías 12V con instalación.",
+              "alcance_promedio": 7700,
+              "er_pct": 3.39,
+              "ctr_pct": 1.19,
+              "dms_por_mil": 4.16
+            },
+            {
+              "gatillo": "Dolor inmediato + Saliencia atencional",
+              "piezas": 2,
+              "alcance": 12589,
+              "interacciones": 552,
+              "clics": 130,
+              "mensajes": 42,
+              "ejemplo": "¿Tu carro no prende en las mañanas? Puede ser la batería.",
+              "alcance_promedio": 6295,
+              "er_pct": 4.38,
+              "ctr_pct": 1.03,
+              "dms_por_mil": 3.34
+            },
+            {
+              "gatillo": "Aversión a la pérdida + Anclaje de precio",
+              "piezas": 2,
+              "alcance": 11395,
+              "interacciones": 387,
+              "clics": 136,
+              "mensajes": 47,
+              "ejemplo": "Temporada de vacaciones: revisa tus frenos antes de viajar. Pastillas Frenotec desde $119.000. Escríbenos.",
+              "alcance_promedio": 5698,
+              "er_pct": 3.4,
+              "ctr_pct": 1.19,
+              "dms_por_mil": 4.12
+            },
+            {
+              "gatillo": "Escasez temporal + Urgencia",
+              "piezas": 1,
+              "alcance": 5014,
+              "interacciones": 170,
+              "clics": 60,
+              "mensajes": 21,
+              "ejemplo": "Último fin de semana de vacaciones: frenos listos. Pregunta por tu referencia.",
+              "alcance_promedio": 5014,
+              "er_pct": 3.39,
+              "ctr_pct": 1.2,
+              "dms_por_mil": 4.19
+            },
+            {
+              "gatillo": "Autoridad técnica + Reciprocidad",
+              "piezas": 4,
+              "alcance": 17010,
+              "interacciones": 952,
+              "clics": 140,
+              "mensajes": 38,
+              "ejemplo": "Cómo saber si tus pastillas de freno están gastadas (en 30 segundos).",
+              "alcance_promedio": 4253,
+              "er_pct": 5.6,
+              "ctr_pct": 0.82,
+              "dms_por_mil": 2.23
+            },
+            {
+              "gatillo": "Genérico sin dolor ni urgencia",
+              "piezas": 8,
+              "alcance": 5968,
+              "interacciones": 111,
+              "clics": 37,
+              "mensajes": 19,
+              "ejemplo": "¡Tenemos repuestos para tu vehículo! Llámanos o visítanos en Guayabal.",
+              "alcance_promedio": 746,
+              "er_pct": 1.86,
+              "ctr_pct": 0.62,
+              "dms_por_mil": 3.18
+            },
+            {
+              "gatillo": "Confianza humana / Prueba de stock",
+              "piezas": 2,
+              "alcance": 1240,
+              "interacciones": 55,
+              "clics": 2,
+              "mensajes": 0,
+              "ejemplo": "Así se ve un lunes en bodega 📦",
+              "alcance_promedio": 620,
+              "er_pct": 4.44,
+              "ctr_pct": 0.16,
+              "dms_por_mil": 0
+            },
+            {
+              "gatillo": "Beneficio económico B2B / Volumen",
+              "piezas": 2,
+              "alcance": 997,
+              "interacciones": 23,
+              "clics": 8,
+              "mensajes": 5,
+              "ejemplo": "Talleres aliados: descuentos por volumen. Escríbenos al WhatsApp.",
+              "alcance_promedio": 499,
+              "er_pct": 2.31,
+              "ctr_pct": 0.8,
+              "dms_por_mil": 5.02
+            }
+          ],
+          "total_publicaciones_analizadas": 22,
+          "insight_sla_cierre": {
+            "cierre_hasta_4h_pct": 77,
+            "cierre_mas_4h_pct": 28
+          }
+        }
+      },
+      "campanas": [
+        {
+          "campana_id": "WA-LANZ01",
+          "nombre": "Lanzamiento Nueva Imagen Carsystem",
+          "canal": "Omnicanal (IG + Story + Correo)",
+          "tipo": "Lanzamiento",
+          "codigo_enlace": "?c=WA-LANZ01",
+          "inversion_cop": 550000,
+          "alcance": 21500,
+          "interacciones": 980,
+          "clics": 410,
+          "mensajes": 136,
+          "contactos": 54,
+          "cotizaciones": 22,
+          "ventas": 9,
+          "valor_ventas_cop": 2610000,
+          "nota": "Campaña propia de lanzamiento Componente 8 con oferta de inauguración vigente.",
+          "costo_por_venta_cop": 61111,
+          "roas": 4.75,
+          "ctr_pct": 1.91,
+          "tasa_cierre_pct": 40.9,
+          "supera_costo_max": false,
+          "roas_bajo_umbral": false,
+          "escenario_recorte": {
+            "campana_id": "WA-LANZ01",
+            "nombre": "Lanzamiento Nueva Imagen Carsystem",
+            "canal": "Omnicanal (IG + Story + Correo)",
+            "tipo": "Lanzamiento",
+            "codigo_enlace": "?c=WA-LANZ01",
+            "inversion_cop": 440000,
+            "alcance": 18920,
+            "interacciones": 980,
+            "clics": 361,
+            "mensajes": 120,
+            "contactos": 54,
+            "cotizaciones": 22,
+            "ventas": 10,
+            "valor_ventas_cop": 2848032,
+            "nota": "Campaña propia de lanzamiento Componente 8 con oferta de inauguración vigente.",
+            "costo_por_venta_cop": 44000,
+            "roas": 6.47,
+            "ctr_pct": 1.91,
+            "tasa_cierre_pct": 45.5
+          }
+        },
+        {
+          "campana_id": "CMP-02",
+          "nombre": "Temporada de lluvias: baterías",
+          "canal": "Instagram y Facebook",
+          "tipo": "Pauta",
+          "codigo_enlace": "?c=CMP-02",
+          "inversion_cop": 850000,
+          "alcance": 26181,
+          "interacciones": 855,
+          "clics": 312,
+          "mensajes": 108,
+          "contactos": 9,
+          "cotizaciones": 5,
+          "ventas": 2,
+          "valor_ventas_cop": 1539000,
+          "nota": "Histórico jul-sep 2026 sin etiqueta WhatsApp. ROAS 1.81x.",
+          "costo_por_venta_cop": 425000,
+          "roas": 1.81,
+          "ctr_pct": 1.19,
+          "tasa_cierre_pct": 40,
+          "supera_costo_max": true,
+          "roas_bajo_umbral": true,
+          "escenario_recorte": {
+            "campana_id": "CMP-02",
+            "nombre": "Temporada de lluvias: baterías",
+            "canal": "Instagram y Facebook",
+            "tipo": "Pauta",
+            "codigo_enlace": "?c=CMP-02",
+            "inversion_cop": 680000,
+            "alcance": 23039,
+            "interacciones": 855,
+            "clics": 275,
+            "mensajes": 95,
+            "contactos": 9,
+            "cotizaciones": 5,
+            "ventas": 2,
+            "valor_ventas_cop": 1679357,
+            "nota": "Histórico jul-sep 2026 sin etiqueta WhatsApp. ROAS 1.81x.",
+            "costo_por_venta_cop": 340000,
+            "roas": 2.47,
+            "ctr_pct": 1.19,
+            "tasa_cierre_pct": 40
+          }
+        },
+        {
+          "campana_id": "CMP-01",
+          "nombre": "Vacaciones: revisa tus frenos",
+          "canal": "Instagram",
+          "tipo": "Pauta",
+          "codigo_enlace": "?c=CMP-01",
+          "inversion_cop": 650000,
+          "alcance": 16409,
+          "interacciones": 557,
+          "clics": 196,
+          "mensajes": 68,
+          "contactos": 10,
+          "cotizaciones": 3,
+          "ventas": 1,
+          "valor_ventas_cop": 59000,
+          "nota": "Histórico jul-sep 2026 sin etiqueta WhatsApp. ROAS bajo umbral (0.09x).",
+          "costo_por_venta_cop": 650000,
+          "roas": 0.09,
+          "ctr_pct": 1.19,
+          "tasa_cierre_pct": 33.3,
+          "supera_costo_max": true,
+          "roas_bajo_umbral": true,
+          "escenario_recorte": {
+            "campana_id": "CMP-01",
+            "nombre": "Vacaciones: revisa tus frenos",
+            "canal": "Instagram",
+            "tipo": "Pauta",
+            "codigo_enlace": "?c=CMP-01",
+            "inversion_cop": 520000,
+            "alcance": 14440,
+            "interacciones": 557,
+            "clics": 172,
+            "mensajes": 60,
+            "contactos": 10,
+            "cotizaciones": 3,
+            "ventas": 1,
+            "valor_ventas_cop": 64381,
+            "nota": "Histórico jul-sep 2026 sin etiqueta WhatsApp. ROAS bajo umbral (0.09x).",
+            "costo_por_venta_cop": 520000,
+            "roas": 0.12,
+            "ctr_pct": 1.19,
+            "tasa_cierre_pct": 33.3
+          }
+        },
+        {
+          "campana_id": "WA-CMP01",
+          "nombre": "WhatsApp Directo: Repuestos con Atribución",
+          "canal": "WhatsApp + Meta Ads",
+          "tipo": "Pauta Atribuida",
+          "codigo_enlace": "?c=WA-CMP01",
+          "inversion_cop": 480000,
+          "alcance": 14200,
+          "interacciones": 620,
+          "clics": 285,
+          "mensajes": 114,
+          "contactos": 42,
+          "cotizaciones": 18,
+          "ventas": 8,
+          "valor_ventas_cop": 2240000,
+          "nota": "Enlace atribuido ?c=WA-CMP01 conectado al MVP y webhook de Make.",
+          "costo_por_venta_cop": 60000,
+          "roas": 4.67,
+          "ctr_pct": 2.01,
+          "tasa_cierre_pct": 44.4,
+          "supera_costo_max": false,
+          "roas_bajo_umbral": false,
+          "escenario_recorte": {
+            "campana_id": "WA-CMP01",
+            "nombre": "WhatsApp Directo: Repuestos con Atribución",
+            "canal": "WhatsApp + Meta Ads",
+            "tipo": "Pauta Atribuida",
+            "codigo_enlace": "?c=WA-CMP01",
+            "inversion_cop": 384000,
+            "alcance": 12496,
+            "interacciones": 620,
+            "clics": 251,
+            "mensajes": 100,
+            "contactos": 42,
+            "cotizaciones": 18,
+            "ventas": 9,
+            "valor_ventas_cop": 2444288,
+            "nota": "Enlace atribuido ?c=WA-CMP01 conectado al MVP y webhook de Make.",
+            "costo_por_venta_cop": 42667,
+            "roas": 6.37,
+            "ctr_pct": 2.01,
+            "tasa_cierre_pct": 50
+          }
+        },
+        {
+          "campana_id": "CMP-03",
+          "nombre": "Descuentos por volumen para talleres",
+          "canal": "WhatsApp (lista de difusión)",
+          "tipo": "Difusión",
+          "codigo_enlace": "?c=CMP-03",
+          "inversion_cop": 0,
+          "alcance": 142,
+          "interacciones": 61,
+          "clics": 44,
+          "mensajes": 38,
+          "contactos": 6,
+          "cotizaciones": 6,
+          "ventas": 4,
+          "valor_ventas_cop": 2855000,
+          "nota": "Difusión directa a talleres aliados.",
+          "costo_por_venta_cop": 0,
+          "roas": null,
+          "ctr_pct": 30.99,
+          "tasa_cierre_pct": 66.7,
+          "supera_costo_max": false,
+          "roas_bajo_umbral": false,
+          "escenario_recorte": {
+            "campana_id": "CMP-03",
+            "nombre": "Descuentos por volumen para talleres",
+            "canal": "WhatsApp (lista de difusión)",
+            "tipo": "Difusión",
+            "codigo_enlace": "?c=CMP-03",
+            "inversion_cop": 0,
+            "alcance": 142,
+            "interacciones": 61,
+            "clics": 44,
+            "mensajes": 38,
+            "contactos": 6,
+            "cotizaciones": 6,
+            "ventas": 4,
+            "valor_ventas_cop": 2855000,
+            "nota": "Difusión directa a talleres aliados.",
+            "costo_por_venta_cop": 0,
+            "roas": null,
+            "ctr_pct": 30.99,
+            "tasa_cierre_pct": 66.7
+          }
+        },
+        {
+          "campana_id": "CMP-04",
+          "nombre": "Perfil de empresa en Google",
+          "canal": "Google",
+          "tipo": "Perfil local",
+          "codigo_enlace": "?c=CMP-04",
+          "inversion_cop": 0,
+          "alcance": 6840,
+          "interacciones": 512,
+          "clics": 389,
+          "mensajes": 0,
+          "contactos": 22,
+          "cotizaciones": 8,
+          "ventas": 2,
+          "valor_ventas_cop": 593000,
+          "nota": "Llamadas y solicitudes de ruta en Guayabal.",
+          "costo_por_venta_cop": 0,
+          "roas": null,
+          "ctr_pct": 5.69,
+          "tasa_cierre_pct": 25,
+          "supera_costo_max": false,
+          "roas_bajo_umbral": false,
+          "escenario_recorte": {
+            "campana_id": "CMP-04",
+            "nombre": "Perfil de empresa en Google",
+            "canal": "Google",
+            "tipo": "Perfil local",
+            "codigo_enlace": "?c=CMP-04",
+            "inversion_cop": 0,
+            "alcance": 6840,
+            "interacciones": 512,
+            "clics": 389,
+            "mensajes": 0,
+            "contactos": 22,
+            "cotizaciones": 8,
+            "ventas": 2,
+            "valor_ventas_cop": 593000,
+            "nota": "Llamadas y solicitudes de ruta en Guayabal.",
+            "costo_por_venta_cop": 0,
+            "roas": null,
+            "ctr_pct": 5.69,
+            "tasa_cierre_pct": 25
+          }
+        },
+        {
+          "campana_id": "CMP-05",
+          "nombre": "Contenido orgánico",
+          "canal": "Instagram y Facebook",
+          "tipo": "Orgánico",
+          "codigo_enlace": "?c=CMP-05",
+          "inversion_cop": 0,
+          "alcance": 19323,
+          "interacciones": 1099,
+          "clics": 97,
+          "mensajes": 28,
+          "contactos": 33,
+          "cotizaciones": 5,
+          "ventas": 2,
+          "valor_ventas_cop": 1165000,
+          "nota": "Presencia orgánica en redes.",
+          "costo_por_venta_cop": 0,
+          "roas": null,
+          "ctr_pct": 0.5,
+          "tasa_cierre_pct": 40,
+          "supera_costo_max": false,
+          "roas_bajo_umbral": false,
+          "escenario_recorte": {
+            "campana_id": "CMP-05",
+            "nombre": "Contenido orgánico",
+            "canal": "Instagram y Facebook",
+            "tipo": "Orgánico",
+            "codigo_enlace": "?c=CMP-05",
+            "inversion_cop": 0,
+            "alcance": 19323,
+            "interacciones": 1099,
+            "clics": 97,
+            "mensajes": 28,
+            "contactos": 33,
+            "cotizaciones": 5,
+            "ventas": 2,
+            "valor_ventas_cop": 1165000,
+            "nota": "Presencia orgánica en redes.",
+            "costo_por_venta_cop": 0,
+            "roas": null,
+            "ctr_pct": 0.5,
+            "tasa_cierre_pct": 40
+          }
+        }
+      ]
+    },
+    {
+      "opciones": {
+        "recorteInversionPct": 20,
+        "segmento": "todos",
+        "palanca": "ninguna"
+      },
+      "claves": {
+        "resumen_pauta": {
+          "campanas_con_roas": 4,
+          "inversion_total_cop": 2530000,
+          "ventas_pauta": 20,
+          "valor_ventas_pauta_cop": 6448000,
+          "costo_por_venta_global_cop": 126500,
+          "roas_global": 2.55
+        },
+        "simulacion_recorte": {
+          "recorte_pct": 20,
+          "palanca": "Sin palanca extra (solo recorte presupuestal)",
+          "inversion_total_cop": 2024000,
+          "ahorro_inversion_cop": 506000,
+          "ventas_proyectadas": 18,
+          "valor_ventas_proyectado_cop": 5674240,
+          "costo_por_venta_cop": 112444,
+          "roas_proyectado": 2.8
+        },
+        "alertas_roas": [
+          {
+            "campana_id": "CMP-02",
+            "nombre": "Temporada de lluvias: baterías",
+            "roas": 1.81,
+            "umbral": 2.5,
+            "costo_por_venta_cop": 425000
+          },
+          {
+            "campana_id": "CMP-01",
+            "nombre": "Vacaciones: revisa tus frenos",
+            "roas": 0.09,
+            "umbral": 2.5,
+            "costo_por_venta_cop": 650000
+          }
+        ],
+        "embudo": {
+          "alcance": 104595,
+          "clics": 1733,
+          "mensajes": 492,
+          "cotizaciones": 67,
+          "ventas": 28,
+          "valor_ventas_cop": 11061000
+        },
+        "umbrales": {
+          "costo_max_por_venta_cop": 220000,
+          "roas_umbral_minimo": 2.5,
+          "recorte_simulacion_pct": 20
+        },
+        "palanca_activa": {
+          "id": "ninguna",
+          "nombre": "Sin palanca extra (solo recorte presupuestal)",
+          "factor_conversion": 1,
+          "sesgo": "Control base",
+          "descripcion": "Ajuste puramente financiero sin intervenir copys, tiempos de respuesta ni oferta."
+        },
+        "psicologia_consumidor": {
+          "perfiles": {
+            "taller": {
+              "segmento": "taller",
+              "titulo": "Taller Mecánico (Recurrente y a Crédito)",
+              "motivacion_central": "Continuidad operativa: cada hora con un carro detenido en elevador cuesta dinero y reputación.",
+              "sesgos_activos": [
+                "Aversión a la pérdida de tiempo (necesita stock físico confirmado ya)",
+                "Efecto anclaje B2B (20 % mayorista > 24 uds y cupo a crédito 15/30 días)",
+                "Confianza por autoridad técnica (referencia fabricante exacta y garantía)"
+              ],
+              "barreras_mentales": [
+                "Incertidumbre sobre inventario real vs hoja desactualizada",
+                "Demora en respuesta (>4 horas hace que compre al competidor)",
+                "Incumplimiento de ruta mañana/tarde (caso PQR-06)"
+              ],
+              "gatillo_ganador": "Stock verificado + Crédito 15/30d + Ruta prioritaria mañana/tarde",
+              "campanas_clave": [
+                "CMP-03",
+                "WA-CMP01",
+                "WA-LANZ01"
+              ]
+            },
+            "particular": {
+              "segmento": "particular",
+              "titulo": "Cliente Particular (Una Compra)",
+              "motivacion_central": "Seguridad familiar y tranquilidad: miedo a vararse o comprar un repuesto incompatible.",
+              "sesgos_activos": [
+                "Aversión al riesgo de error (compatibilidad verificada por asesor)",
+                "Escasez temporal y recompensa inmediata (12 % INAUGURA12 o 5 % bienvenida)",
+                "Transparencia total (conocer domicilio e IVA antes de despachar)"
+              ],
+              "barreras_mentales": [
+                "Miedo a que la pieza no le sirva al conector/año de su carro",
+                "Desconfianza por costos ocultos de domicilio (caso PQR-03)",
+                "Fricción alta al pedirle llenar formularios largos sin orientación"
+              ],
+              "gatillo_ganador": "Diagnóstico visual + Garantía 3–12 meses + Enlace directo ?c=WA-LANZ01",
+              "campanas_clave": [
+                "CMP-01",
+                "CMP-02",
+                "WA-LANZ01",
+                "WA-CMP01"
+              ]
+            }
+          },
+          "palancas": [
+            {
+              "id": "ninguna",
+              "nombre": "Sin palanca extra (solo recorte presupuestal)",
+              "factor_conversion": 1,
+              "sesgo": "Control base",
+              "descripcion": "Ajuste puramente financiero sin intervenir copys, tiempos de respuesta ni oferta."
+            },
+            {
+              "id": "aversion_perdida_sla",
+              "nombre": "Aversión a la pérdida + SLA ≤ 4 h (Make 2 min)",
+              "factor_conversion": 1.24,
+              "sesgo": "Aversión a la pérdida y urgencia ética",
+              "descripcion": "En línea base, cotizar en ≤ 4 h logra 77 % de cierre frente a 28 % cuando supera 4 h. Activar alerta Make reduce el abandono por espera."
+            },
+            {
+              "id": "dolor_especifico",
+              "nombre": "Dolor inmediato + Saliencia atencional en pauta",
+              "factor_conversion": 1.32,
+              "sesgo": "Saliencia atencional / Efecto Zeigarnik",
+              "descripcion": "Reemplazar anuncios genéricos (\"Tenemos repuestos\") por síntomas reales (\"¿No prende en la mañana?\", \"¿Ruidos al frenar?\") multiplica CTR y DMs."
+            },
+            {
+              "id": "anclaje_vigencia",
+              "nombre": "Anclaje de precio + Escasez temporal (INAUGURA12)",
+              "factor_conversion": 1.18,
+              "sesgo": "Efecto anclaje + Principio de escasez",
+              "descripcion": "Mostrar precio tachado + ahorro protegido (12 % lanzamiento o 20 % mayorista >24 uds) acelera la decisión en particulares y talleres."
+            },
+            {
+              "id": "friccion_cero",
+              "nombre": "Fricción cero + Atribución directa (?c=WA-CMP01)",
+              "factor_conversion": 1.28,
+              "sesgo": "Fluidez cognitiva / Menor carga mental",
+              "descripcion": "Eliminar saltos rotos entre anuncio y WhatsApp prellenado con SKU y código de campaña preserva la intención de compra caliente."
+            }
+          ],
+          "etapas_friccion": [
+            {
+              "etapa": "1. Alcance → Clic",
+              "conversion_pct": 1.66,
+              "diagnostico_psicologico": "Ceguera al banner ante avisos genéricos (\"Tenemos repuestos\"). Los síntomas específicos multiplican hasta 10x el alcance.",
+              "antidoto": "Saliencia atencional: abrir con síntoma/dolor real del conductor o urgencia del taller."
+            },
+            {
+              "etapa": "2. Clic → Mensaje",
+              "conversion_pct": 28.4,
+              "diagnostico_psicologico": "Carga cognitiva: si el usuario cae en un chat vacío sin referencia de repuesto, abandona.",
+              "antidoto": "Fluidez cognitiva: enlace directo ?c=WA-CMP01 / ?c=WA-LANZ01 con SKU precargado."
+            },
+            {
+              "etapa": "3. Mensaje → Cotización",
+              "conversion_pct": 13.6,
+              "diagnostico_psicologico": "Fricción por incertidumbre: dudas de compatibilidad o miedo a costos ocultos de envío.",
+              "antidoto": "Certidumbre + transparencia: ficha con año/motor, garantía y domicilio informado antes."
+            },
+            {
+              "etapa": "4. Cotización → Venta",
+              "conversion_pct": 41.8,
+              "diagnostico_psicologico": "Enfriamiento emocional y sesgo de presente: >4 h de espera cae de 77 % a 28 % de cierre.",
+              "antidoto": "SLA Make (2 min jurado / 2 h prod) + Variante B (máx. 2 mensajes) + anclaje INAUGURA12."
+            }
+          ],
+          "rendimiento_por_gatillo": [
+            {
+              "gatillo": "Aversión a la pérdida + Solución llave en mano",
+              "piezas": 1,
+              "alcance": 7700,
+              "interacciones": 261,
+              "clics": 92,
+              "mensajes": 32,
+              "ejemplo": "Temporada de lluvias: que tu batería no te deje varado. Baterías 12V con instalación.",
+              "alcance_promedio": 7700,
+              "er_pct": 3.39,
+              "ctr_pct": 1.19,
+              "dms_por_mil": 4.16
+            },
+            {
+              "gatillo": "Dolor inmediato + Saliencia atencional",
+              "piezas": 2,
+              "alcance": 12589,
+              "interacciones": 552,
+              "clics": 130,
+              "mensajes": 42,
+              "ejemplo": "¿Tu carro no prende en las mañanas? Puede ser la batería.",
+              "alcance_promedio": 6295,
+              "er_pct": 4.38,
+              "ctr_pct": 1.03,
+              "dms_por_mil": 3.34
+            },
+            {
+              "gatillo": "Aversión a la pérdida + Anclaje de precio",
+              "piezas": 2,
+              "alcance": 11395,
+              "interacciones": 387,
+              "clics": 136,
+              "mensajes": 47,
+              "ejemplo": "Temporada de vacaciones: revisa tus frenos antes de viajar. Pastillas Frenotec desde $119.000. Escríbenos.",
+              "alcance_promedio": 5698,
+              "er_pct": 3.4,
+              "ctr_pct": 1.19,
+              "dms_por_mil": 4.12
+            },
+            {
+              "gatillo": "Escasez temporal + Urgencia",
+              "piezas": 1,
+              "alcance": 5014,
+              "interacciones": 170,
+              "clics": 60,
+              "mensajes": 21,
+              "ejemplo": "Último fin de semana de vacaciones: frenos listos. Pregunta por tu referencia.",
+              "alcance_promedio": 5014,
+              "er_pct": 3.39,
+              "ctr_pct": 1.2,
+              "dms_por_mil": 4.19
+            },
+            {
+              "gatillo": "Autoridad técnica + Reciprocidad",
+              "piezas": 4,
+              "alcance": 17010,
+              "interacciones": 952,
+              "clics": 140,
+              "mensajes": 38,
+              "ejemplo": "Cómo saber si tus pastillas de freno están gastadas (en 30 segundos).",
+              "alcance_promedio": 4253,
+              "er_pct": 5.6,
+              "ctr_pct": 0.82,
+              "dms_por_mil": 2.23
+            },
+            {
+              "gatillo": "Genérico sin dolor ni urgencia",
+              "piezas": 8,
+              "alcance": 5968,
+              "interacciones": 111,
+              "clics": 37,
+              "mensajes": 19,
+              "ejemplo": "¡Tenemos repuestos para tu vehículo! Llámanos o visítanos en Guayabal.",
+              "alcance_promedio": 746,
+              "er_pct": 1.86,
+              "ctr_pct": 0.62,
+              "dms_por_mil": 3.18
+            },
+            {
+              "gatillo": "Confianza humana / Prueba de stock",
+              "piezas": 2,
+              "alcance": 1240,
+              "interacciones": 55,
+              "clics": 2,
+              "mensajes": 0,
+              "ejemplo": "Así se ve un lunes en bodega 📦",
+              "alcance_promedio": 620,
+              "er_pct": 4.44,
+              "ctr_pct": 0.16,
+              "dms_por_mil": 0
+            },
+            {
+              "gatillo": "Beneficio económico B2B / Volumen",
+              "piezas": 2,
+              "alcance": 997,
+              "interacciones": 23,
+              "clics": 8,
+              "mensajes": 5,
+              "ejemplo": "Talleres aliados: descuentos por volumen. Escríbenos al WhatsApp.",
+              "alcance_promedio": 499,
+              "er_pct": 2.31,
+              "ctr_pct": 0.8,
+              "dms_por_mil": 5.02
+            }
+          ],
+          "total_publicaciones_analizadas": 22,
+          "insight_sla_cierre": {
+            "cierre_hasta_4h_pct": 77,
+            "cierre_mas_4h_pct": 28
+          }
+        }
+      },
+      "campanas": [
+        {
+          "campana_id": "WA-LANZ01",
+          "nombre": "Lanzamiento Nueva Imagen Carsystem",
+          "canal": "Omnicanal (IG + Story + Correo)",
+          "tipo": "Lanzamiento",
+          "codigo_enlace": "?c=WA-LANZ01",
+          "inversion_cop": 550000,
+          "alcance": 21500,
+          "interacciones": 980,
+          "clics": 410,
+          "mensajes": 136,
+          "contactos": 54,
+          "cotizaciones": 22,
+          "ventas": 9,
+          "valor_ventas_cop": 2610000,
+          "nota": "Campaña propia de lanzamiento Componente 8 con oferta de inauguración vigente.",
+          "costo_por_venta_cop": 61111,
+          "roas": 4.75,
+          "ctr_pct": 1.91,
+          "tasa_cierre_pct": 40.9,
+          "supera_costo_max": false,
+          "roas_bajo_umbral": false,
+          "escenario_recorte": {
+            "campana_id": "WA-LANZ01",
+            "nombre": "Lanzamiento Nueva Imagen Carsystem",
+            "canal": "Omnicanal (IG + Story + Correo)",
+            "tipo": "Lanzamiento",
+            "codigo_enlace": "?c=WA-LANZ01",
+            "inversion_cop": 440000,
+            "alcance": 18920,
+            "interacciones": 980,
+            "clics": 361,
+            "mensajes": 120,
+            "contactos": 54,
+            "cotizaciones": 19,
+            "ventas": 8,
+            "valor_ventas_cop": 2296800,
+            "nota": "Campaña propia de lanzamiento Componente 8 con oferta de inauguración vigente.",
+            "costo_por_venta_cop": 55000,
+            "roas": 5.22,
+            "ctr_pct": 1.91,
+            "tasa_cierre_pct": 42.1
+          }
+        },
+        {
+          "campana_id": "CMP-02",
+          "nombre": "Temporada de lluvias: baterías",
+          "canal": "Instagram y Facebook",
+          "tipo": "Pauta",
+          "codigo_enlace": "?c=CMP-02",
+          "inversion_cop": 850000,
+          "alcance": 26181,
+          "interacciones": 855,
+          "clics": 312,
+          "mensajes": 108,
+          "contactos": 9,
+          "cotizaciones": 5,
+          "ventas": 2,
+          "valor_ventas_cop": 1539000,
+          "nota": "Histórico jul-sep 2026 sin etiqueta WhatsApp. ROAS 1.81x.",
+          "costo_por_venta_cop": 425000,
+          "roas": 1.81,
+          "ctr_pct": 1.19,
+          "tasa_cierre_pct": 40,
+          "supera_costo_max": true,
+          "roas_bajo_umbral": true,
+          "escenario_recorte": {
+            "campana_id": "CMP-02",
+            "nombre": "Temporada de lluvias: baterías",
+            "canal": "Instagram y Facebook",
+            "tipo": "Pauta",
+            "codigo_enlace": "?c=CMP-02",
+            "inversion_cop": 680000,
+            "alcance": 23039,
+            "interacciones": 855,
+            "clics": 275,
+            "mensajes": 95,
+            "contactos": 9,
+            "cotizaciones": 4,
+            "ventas": 2,
+            "valor_ventas_cop": 1354320,
+            "nota": "Histórico jul-sep 2026 sin etiqueta WhatsApp. ROAS 1.81x.",
+            "costo_por_venta_cop": 340000,
+            "roas": 1.99,
+            "ctr_pct": 1.19,
+            "tasa_cierre_pct": 50
+          }
+        },
+        {
+          "campana_id": "CMP-01",
+          "nombre": "Vacaciones: revisa tus frenos",
+          "canal": "Instagram",
+          "tipo": "Pauta",
+          "codigo_enlace": "?c=CMP-01",
+          "inversion_cop": 650000,
+          "alcance": 16409,
+          "interacciones": 557,
+          "clics": 196,
+          "mensajes": 68,
+          "contactos": 10,
+          "cotizaciones": 3,
+          "ventas": 1,
+          "valor_ventas_cop": 59000,
+          "nota": "Histórico jul-sep 2026 sin etiqueta WhatsApp. ROAS bajo umbral (0.09x).",
+          "costo_por_venta_cop": 650000,
+          "roas": 0.09,
+          "ctr_pct": 1.19,
+          "tasa_cierre_pct": 33.3,
+          "supera_costo_max": true,
+          "roas_bajo_umbral": true,
+          "escenario_recorte": {
+            "campana_id": "CMP-01",
+            "nombre": "Vacaciones: revisa tus frenos",
+            "canal": "Instagram",
+            "tipo": "Pauta",
+            "codigo_enlace": "?c=CMP-01",
+            "inversion_cop": 520000,
+            "alcance": 14440,
+            "interacciones": 557,
+            "clics": 172,
+            "mensajes": 60,
+            "contactos": 10,
+            "cotizaciones": 3,
+            "ventas": 1,
+            "valor_ventas_cop": 51920,
+            "nota": "Histórico jul-sep 2026 sin etiqueta WhatsApp. ROAS bajo umbral (0.09x).",
+            "costo_por_venta_cop": 520000,
+            "roas": 0.1,
+            "ctr_pct": 1.19,
+            "tasa_cierre_pct": 33.3
+          }
+        },
+        {
+          "campana_id": "WA-CMP01",
+          "nombre": "WhatsApp Directo: Repuestos con Atribución",
+          "canal": "WhatsApp + Meta Ads",
+          "tipo": "Pauta Atribuida",
+          "codigo_enlace": "?c=WA-CMP01",
+          "inversion_cop": 480000,
+          "alcance": 14200,
+          "interacciones": 620,
+          "clics": 285,
+          "mensajes": 114,
+          "contactos": 42,
+          "cotizaciones": 18,
+          "ventas": 8,
+          "valor_ventas_cop": 2240000,
+          "nota": "Enlace atribuido ?c=WA-CMP01 conectado al MVP y webhook de Make.",
+          "costo_por_venta_cop": 60000,
+          "roas": 4.67,
+          "ctr_pct": 2.01,
+          "tasa_cierre_pct": 44.4,
+          "supera_costo_max": false,
+          "roas_bajo_umbral": false,
+          "escenario_recorte": {
+            "campana_id": "WA-CMP01",
+            "nombre": "WhatsApp Directo: Repuestos con Atribución",
+            "canal": "WhatsApp + Meta Ads",
+            "tipo": "Pauta Atribuida",
+            "codigo_enlace": "?c=WA-CMP01",
+            "inversion_cop": 384000,
+            "alcance": 12496,
+            "interacciones": 620,
+            "clics": 251,
+            "mensajes": 100,
+            "contactos": 42,
+            "cotizaciones": 16,
+            "ventas": 7,
+            "valor_ventas_cop": 1971200,
+            "nota": "Enlace atribuido ?c=WA-CMP01 conectado al MVP y webhook de Make.",
+            "costo_por_venta_cop": 54857,
+            "roas": 5.13,
+            "ctr_pct": 2.01,
+            "tasa_cierre_pct": 43.8
+          }
+        },
+        {
+          "campana_id": "CMP-03",
+          "nombre": "Descuentos por volumen para talleres",
+          "canal": "WhatsApp (lista de difusión)",
+          "tipo": "Difusión",
+          "codigo_enlace": "?c=CMP-03",
+          "inversion_cop": 0,
+          "alcance": 142,
+          "interacciones": 61,
+          "clics": 44,
+          "mensajes": 38,
+          "contactos": 6,
+          "cotizaciones": 6,
+          "ventas": 4,
+          "valor_ventas_cop": 2855000,
+          "nota": "Difusión directa a talleres aliados.",
+          "costo_por_venta_cop": 0,
+          "roas": null,
+          "ctr_pct": 30.99,
+          "tasa_cierre_pct": 66.7,
+          "supera_costo_max": false,
+          "roas_bajo_umbral": false,
+          "escenario_recorte": {
+            "campana_id": "CMP-03",
+            "nombre": "Descuentos por volumen para talleres",
+            "canal": "WhatsApp (lista de difusión)",
+            "tipo": "Difusión",
+            "codigo_enlace": "?c=CMP-03",
+            "inversion_cop": 0,
+            "alcance": 142,
+            "interacciones": 61,
+            "clics": 44,
+            "mensajes": 38,
+            "contactos": 6,
+            "cotizaciones": 6,
+            "ventas": 4,
+            "valor_ventas_cop": 2855000,
+            "nota": "Difusión directa a talleres aliados.",
+            "costo_por_venta_cop": 0,
+            "roas": null,
+            "ctr_pct": 30.99,
+            "tasa_cierre_pct": 66.7
+          }
+        },
+        {
+          "campana_id": "CMP-04",
+          "nombre": "Perfil de empresa en Google",
+          "canal": "Google",
+          "tipo": "Perfil local",
+          "codigo_enlace": "?c=CMP-04",
+          "inversion_cop": 0,
+          "alcance": 6840,
+          "interacciones": 512,
+          "clics": 389,
+          "mensajes": 0,
+          "contactos": 22,
+          "cotizaciones": 8,
+          "ventas": 2,
+          "valor_ventas_cop": 593000,
+          "nota": "Llamadas y solicitudes de ruta en Guayabal.",
+          "costo_por_venta_cop": 0,
+          "roas": null,
+          "ctr_pct": 5.69,
+          "tasa_cierre_pct": 25,
+          "supera_costo_max": false,
+          "roas_bajo_umbral": false,
+          "escenario_recorte": {
+            "campana_id": "CMP-04",
+            "nombre": "Perfil de empresa en Google",
+            "canal": "Google",
+            "tipo": "Perfil local",
+            "codigo_enlace": "?c=CMP-04",
+            "inversion_cop": 0,
+            "alcance": 6840,
+            "interacciones": 512,
+            "clics": 389,
+            "mensajes": 0,
+            "contactos": 22,
+            "cotizaciones": 8,
+            "ventas": 2,
+            "valor_ventas_cop": 593000,
+            "nota": "Llamadas y solicitudes de ruta en Guayabal.",
+            "costo_por_venta_cop": 0,
+            "roas": null,
+            "ctr_pct": 5.69,
+            "tasa_cierre_pct": 25
+          }
+        },
+        {
+          "campana_id": "CMP-05",
+          "nombre": "Contenido orgánico",
+          "canal": "Instagram y Facebook",
+          "tipo": "Orgánico",
+          "codigo_enlace": "?c=CMP-05",
+          "inversion_cop": 0,
+          "alcance": 19323,
+          "interacciones": 1099,
+          "clics": 97,
+          "mensajes": 28,
+          "contactos": 33,
+          "cotizaciones": 5,
+          "ventas": 2,
+          "valor_ventas_cop": 1165000,
+          "nota": "Presencia orgánica en redes.",
+          "costo_por_venta_cop": 0,
+          "roas": null,
+          "ctr_pct": 0.5,
+          "tasa_cierre_pct": 40,
+          "supera_costo_max": false,
+          "roas_bajo_umbral": false,
+          "escenario_recorte": {
+            "campana_id": "CMP-05",
+            "nombre": "Contenido orgánico",
+            "canal": "Instagram y Facebook",
+            "tipo": "Orgánico",
+            "codigo_enlace": "?c=CMP-05",
+            "inversion_cop": 0,
+            "alcance": 19323,
+            "interacciones": 1099,
+            "clics": 97,
+            "mensajes": 28,
+            "contactos": 33,
+            "cotizaciones": 5,
+            "ventas": 2,
+            "valor_ventas_cop": 1165000,
+            "nota": "Presencia orgánica en redes.",
+            "costo_por_venta_cop": 0,
+            "roas": null,
+            "ctr_pct": 0.5,
+            "tasa_cierre_pct": 40
+          }
+        }
+      ]
+    },
+    {
+      "opciones": {
+        "recorteInversionPct": 35,
+        "segmento": "taller",
+        "palanca": "dolor_especifico"
+      },
+      "claves": {
+        "resumen_pauta": {
+          "campanas_con_roas": 2,
+          "inversion_total_cop": 1030000,
+          "ventas_pauta": 17,
+          "valor_ventas_pauta_cop": 4850000,
+          "costo_por_venta_global_cop": 60588,
+          "roas_global": 4.71
+        },
+        "simulacion_recorte": {
+          "recorte_pct": 35,
+          "palanca": "Dolor inmediato + Saliencia atencional en pauta",
+          "inversion_total_cop": 669500,
+          "ahorro_inversion_cop": 360500,
+          "ventas_proyectadas": 17,
+          "valor_ventas_proyectado_cop": 5057580,
+          "costo_por_venta_cop": 39382,
+          "roas_proyectado": 7.55
+        },
+        "alertas_roas": [],
+        "embudo": {
+          "alcance": 35842,
+          "clics": 739,
+          "mensajes": 288,
+          "cotizaciones": 46,
+          "ventas": 21,
+          "valor_ventas_cop": 7705000
+        },
+        "umbrales": {
+          "costo_max_por_venta_cop": 220000,
+          "roas_umbral_minimo": 2.5,
+          "recorte_simulacion_pct": 35
+        },
+        "palanca_activa": {
+          "id": "dolor_especifico",
+          "nombre": "Dolor inmediato + Saliencia atencional en pauta",
+          "factor_conversion": 1.32,
+          "sesgo": "Saliencia atencional / Efecto Zeigarnik",
+          "descripcion": "Reemplazar anuncios genéricos (\"Tenemos repuestos\") por síntomas reales (\"¿No prende en la mañana?\", \"¿Ruidos al frenar?\") multiplica CTR y DMs."
+        },
+        "psicologia_consumidor": {
+          "perfiles": {
+            "taller": {
+              "segmento": "taller",
+              "titulo": "Taller Mecánico (Recurrente y a Crédito)",
+              "motivacion_central": "Continuidad operativa: cada hora con un carro detenido en elevador cuesta dinero y reputación.",
+              "sesgos_activos": [
+                "Aversión a la pérdida de tiempo (necesita stock físico confirmado ya)",
+                "Efecto anclaje B2B (20 % mayorista > 24 uds y cupo a crédito 15/30 días)",
+                "Confianza por autoridad técnica (referencia fabricante exacta y garantía)"
+              ],
+              "barreras_mentales": [
+                "Incertidumbre sobre inventario real vs hoja desactualizada",
+                "Demora en respuesta (>4 horas hace que compre al competidor)",
+                "Incumplimiento de ruta mañana/tarde (caso PQR-06)"
+              ],
+              "gatillo_ganador": "Stock verificado + Crédito 15/30d + Ruta prioritaria mañana/tarde",
+              "campanas_clave": [
+                "CMP-03",
+                "WA-CMP01",
+                "WA-LANZ01"
+              ]
+            },
+            "particular": {
+              "segmento": "particular",
+              "titulo": "Cliente Particular (Una Compra)",
+              "motivacion_central": "Seguridad familiar y tranquilidad: miedo a vararse o comprar un repuesto incompatible.",
+              "sesgos_activos": [
+                "Aversión al riesgo de error (compatibilidad verificada por asesor)",
+                "Escasez temporal y recompensa inmediata (12 % INAUGURA12 o 5 % bienvenida)",
+                "Transparencia total (conocer domicilio e IVA antes de despachar)"
+              ],
+              "barreras_mentales": [
+                "Miedo a que la pieza no le sirva al conector/año de su carro",
+                "Desconfianza por costos ocultos de domicilio (caso PQR-03)",
+                "Fricción alta al pedirle llenar formularios largos sin orientación"
+              ],
+              "gatillo_ganador": "Diagnóstico visual + Garantía 3–12 meses + Enlace directo ?c=WA-LANZ01",
+              "campanas_clave": [
+                "CMP-01",
+                "CMP-02",
+                "WA-LANZ01",
+                "WA-CMP01"
+              ]
+            }
+          },
+          "palancas": [
+            {
+              "id": "ninguna",
+              "nombre": "Sin palanca extra (solo recorte presupuestal)",
+              "factor_conversion": 1,
+              "sesgo": "Control base",
+              "descripcion": "Ajuste puramente financiero sin intervenir copys, tiempos de respuesta ni oferta."
+            },
+            {
+              "id": "aversion_perdida_sla",
+              "nombre": "Aversión a la pérdida + SLA ≤ 4 h (Make 2 min)",
+              "factor_conversion": 1.24,
+              "sesgo": "Aversión a la pérdida y urgencia ética",
+              "descripcion": "En línea base, cotizar en ≤ 4 h logra 77 % de cierre frente a 28 % cuando supera 4 h. Activar alerta Make reduce el abandono por espera."
+            },
+            {
+              "id": "dolor_especifico",
+              "nombre": "Dolor inmediato + Saliencia atencional en pauta",
+              "factor_conversion": 1.32,
+              "sesgo": "Saliencia atencional / Efecto Zeigarnik",
+              "descripcion": "Reemplazar anuncios genéricos (\"Tenemos repuestos\") por síntomas reales (\"¿No prende en la mañana?\", \"¿Ruidos al frenar?\") multiplica CTR y DMs."
+            },
+            {
+              "id": "anclaje_vigencia",
+              "nombre": "Anclaje de precio + Escasez temporal (INAUGURA12)",
+              "factor_conversion": 1.18,
+              "sesgo": "Efecto anclaje + Principio de escasez",
+              "descripcion": "Mostrar precio tachado + ahorro protegido (12 % lanzamiento o 20 % mayorista >24 uds) acelera la decisión en particulares y talleres."
+            },
+            {
+              "id": "friccion_cero",
+              "nombre": "Fricción cero + Atribución directa (?c=WA-CMP01)",
+              "factor_conversion": 1.28,
+              "sesgo": "Fluidez cognitiva / Menor carga mental",
+              "descripcion": "Eliminar saltos rotos entre anuncio y WhatsApp prellenado con SKU y código de campaña preserva la intención de compra caliente."
+            }
+          ],
+          "etapas_friccion": [
+            {
+              "etapa": "1. Alcance → Clic",
+              "conversion_pct": 2.06,
+              "diagnostico_psicologico": "Ceguera al banner ante avisos genéricos (\"Tenemos repuestos\"). Los síntomas específicos multiplican hasta 10x el alcance.",
+              "antidoto": "Saliencia atencional: abrir con síntoma/dolor real del conductor o urgencia del taller."
+            },
+            {
+              "etapa": "2. Clic → Mensaje",
+              "conversion_pct": 39,
+              "diagnostico_psicologico": "Carga cognitiva: si el usuario cae en un chat vacío sin referencia de repuesto, abandona.",
+              "antidoto": "Fluidez cognitiva: enlace directo ?c=WA-CMP01 / ?c=WA-LANZ01 con SKU precargado."
+            },
+            {
+              "etapa": "3. Mensaje → Cotización",
+              "conversion_pct": 16,
+              "diagnostico_psicologico": "Fricción por incertidumbre: dudas de compatibilidad o miedo a costos ocultos de envío.",
+              "antidoto": "Certidumbre + transparencia: ficha con año/motor, garantía y domicilio informado antes."
+            },
+            {
+              "etapa": "4. Cotización → Venta",
+              "conversion_pct": 45.7,
+              "diagnostico_psicologico": "Enfriamiento emocional y sesgo de presente: >4 h de espera cae de 77 % a 28 % de cierre.",
+              "antidoto": "SLA Make (2 min jurado / 2 h prod) + Variante B (máx. 2 mensajes) + anclaje INAUGURA12."
+            }
+          ],
+          "rendimiento_por_gatillo": [
+            {
+              "gatillo": "Autoridad técnica + Reciprocidad",
+              "piezas": 1,
+              "alcance": 6860,
+              "interacciones": 233,
+              "clics": 82,
+              "mensajes": 28,
+              "ejemplo": "Batería, alternador o motor de arranque: ¿cómo saber cuál falla?",
+              "alcance_promedio": 6860,
+              "er_pct": 3.4,
+              "ctr_pct": 1.2,
+              "dms_por_mil": 4.08
+            },
+            {
+              "gatillo": "Confianza humana / Prueba de stock",
+              "piezas": 2,
+              "alcance": 1240,
+              "interacciones": 55,
+              "clics": 2,
+              "mensajes": 0,
+              "ejemplo": "Así se ve un lunes en bodega 📦",
+              "alcance_promedio": 620,
+              "er_pct": 4.44,
+              "ctr_pct": 0.16,
+              "dms_por_mil": 0
+            },
+            {
+              "gatillo": "Genérico sin dolor ni urgencia",
+              "piezas": 7,
+              "alcance": 3568,
+              "interacciones": 63,
+              "clics": 9,
+              "mensajes": 9,
+              "ejemplo": "¡Tenemos repuestos para tu vehículo! Llámanos o visítanos en Guayabal.",
+              "alcance_promedio": 510,
+              "er_pct": 1.77,
+              "ctr_pct": 0.25,
+              "dms_por_mil": 2.52
+            },
+            {
+              "gatillo": "Beneficio económico B2B / Volumen",
+              "piezas": 2,
+              "alcance": 997,
+              "interacciones": 23,
+              "clics": 8,
+              "mensajes": 5,
+              "ejemplo": "Talleres aliados: descuentos por volumen. Escríbenos al WhatsApp.",
+              "alcance_promedio": 499,
+              "er_pct": 2.31,
+              "ctr_pct": 0.8,
+              "dms_por_mil": 5.02
+            }
+          ],
+          "total_publicaciones_analizadas": 12,
+          "insight_sla_cierre": {
+            "cierre_hasta_4h_pct": 77,
+            "cierre_mas_4h_pct": 28
+          }
+        }
+      },
+      "campanas": [
+        {
+          "campana_id": "WA-LANZ01",
+          "nombre": "Lanzamiento Nueva Imagen Carsystem",
+          "canal": "Omnicanal (IG + Story + Correo)",
+          "tipo": "Lanzamiento",
+          "codigo_enlace": "?c=WA-LANZ01",
+          "inversion_cop": 550000,
+          "alcance": 21500,
+          "interacciones": 980,
+          "clics": 410,
+          "mensajes": 136,
+          "contactos": 54,
+          "cotizaciones": 22,
+          "ventas": 9,
+          "valor_ventas_cop": 2610000,
+          "nota": "Campaña propia de lanzamiento Componente 8 con oferta de inauguración vigente.",
+          "costo_por_venta_cop": 61111,
+          "roas": 4.75,
+          "ctr_pct": 1.91,
+          "tasa_cierre_pct": 40.9,
+          "supera_costo_max": false,
+          "roas_bajo_umbral": false,
+          "escenario_recorte": {
+            "campana_id": "WA-LANZ01",
+            "nombre": "Lanzamiento Nueva Imagen Carsystem",
+            "canal": "Omnicanal (IG + Story + Correo)",
+            "tipo": "Lanzamiento",
+            "codigo_enlace": "?c=WA-LANZ01",
+            "inversion_cop": 357500,
+            "alcance": 16985,
+            "interacciones": 980,
+            "clics": 324,
+            "mensajes": 107,
+            "contactos": 54,
+            "cotizaciones": 20,
+            "ventas": 9,
+            "valor_ventas_cop": 2721708,
+            "nota": "Campaña propia de lanzamiento Componente 8 con oferta de inauguración vigente.",
+            "costo_por_venta_cop": 39722,
+            "roas": 7.61,
+            "ctr_pct": 1.91,
+            "tasa_cierre_pct": 45
+          }
+        },
+        {
+          "campana_id": "WA-CMP01",
+          "nombre": "WhatsApp Directo: Repuestos con Atribución",
+          "canal": "WhatsApp + Meta Ads",
+          "tipo": "Pauta Atribuida",
+          "codigo_enlace": "?c=WA-CMP01",
+          "inversion_cop": 480000,
+          "alcance": 14200,
+          "interacciones": 620,
+          "clics": 285,
+          "mensajes": 114,
+          "contactos": 42,
+          "cotizaciones": 18,
+          "ventas": 8,
+          "valor_ventas_cop": 2240000,
+          "nota": "Enlace atribuido ?c=WA-CMP01 conectado al MVP y webhook de Make.",
+          "costo_por_venta_cop": 60000,
+          "roas": 4.67,
+          "ctr_pct": 2.01,
+          "tasa_cierre_pct": 44.4,
+          "supera_costo_max": false,
+          "roas_bajo_umbral": false,
+          "escenario_recorte": {
+            "campana_id": "WA-CMP01",
+            "nombre": "WhatsApp Directo: Repuestos con Atribución",
+            "canal": "WhatsApp + Meta Ads",
+            "tipo": "Pauta Atribuida",
+            "codigo_enlace": "?c=WA-CMP01",
+            "inversion_cop": 312000,
+            "alcance": 11218,
+            "interacciones": 620,
+            "clics": 225,
+            "mensajes": 90,
+            "contactos": 42,
+            "cotizaciones": 16,
+            "ventas": 8,
+            "valor_ventas_cop": 2335872,
+            "nota": "Enlace atribuido ?c=WA-CMP01 conectado al MVP y webhook de Make.",
+            "costo_por_venta_cop": 39000,
+            "roas": 7.49,
+            "ctr_pct": 2.01,
+            "tasa_cierre_pct": 50
+          }
+        },
+        {
+          "campana_id": "CMP-03",
+          "nombre": "Descuentos por volumen para talleres",
+          "canal": "WhatsApp (lista de difusión)",
+          "tipo": "Difusión",
+          "codigo_enlace": "?c=CMP-03",
+          "inversion_cop": 0,
+          "alcance": 142,
+          "interacciones": 61,
+          "clics": 44,
+          "mensajes": 38,
+          "contactos": 6,
+          "cotizaciones": 6,
+          "ventas": 4,
+          "valor_ventas_cop": 2855000,
+          "nota": "Difusión directa a talleres aliados.",
+          "costo_por_venta_cop": 0,
+          "roas": null,
+          "ctr_pct": 30.99,
+          "tasa_cierre_pct": 66.7,
+          "supera_costo_max": false,
+          "roas_bajo_umbral": false,
+          "escenario_recorte": {
+            "campana_id": "CMP-03",
+            "nombre": "Descuentos por volumen para talleres",
+            "canal": "WhatsApp (lista de difusión)",
+            "tipo": "Difusión",
+            "codigo_enlace": "?c=CMP-03",
+            "inversion_cop": 0,
+            "alcance": 142,
+            "interacciones": 61,
+            "clics": 44,
+            "mensajes": 38,
+            "contactos": 6,
+            "cotizaciones": 6,
+            "ventas": 4,
+            "valor_ventas_cop": 2855000,
+            "nota": "Difusión directa a talleres aliados.",
+            "costo_por_venta_cop": 0,
+            "roas": null,
+            "ctr_pct": 30.99,
+            "tasa_cierre_pct": 66.7
+          }
+        }
+      ]
+    },
+    {
+      "opciones": {
+        "recorteInversionPct": 0,
+        "segmento": "particular",
+        "palanca": "friccion_cero"
+      },
+      "claves": {
+        "resumen_pauta": {
+          "campanas_con_roas": 4,
+          "inversion_total_cop": 2530000,
+          "ventas_pauta": 20,
+          "valor_ventas_pauta_cop": 6448000,
+          "costo_por_venta_global_cop": 126500,
+          "roas_global": 2.55
+        },
+        "simulacion_recorte": {
+          "recorte_pct": 0,
+          "palanca": "Fricción cero + Atribución directa (?c=WA-CMP01)",
+          "inversion_total_cop": 2530000,
+          "ahorro_inversion_cop": 0,
+          "ventas_proyectadas": 26,
+          "valor_ventas_proyectado_cop": 8253440,
+          "costo_por_venta_cop": 97308,
+          "roas_proyectado": 3.26
+        },
+        "alertas_roas": [
+          {
+            "campana_id": "CMP-02",
+            "nombre": "Temporada de lluvias: baterías",
+            "roas": 1.81,
+            "umbral": 2.5,
+            "costo_por_venta_cop": 425000
+          },
+          {
+            "campana_id": "CMP-01",
+            "nombre": "Vacaciones: revisa tus frenos",
+            "roas": 0.09,
+            "umbral": 2.5,
+            "costo_por_venta_cop": 650000
+          }
+        ],
+        "embudo": {
+          "alcance": 78290,
+          "clics": 1203,
+          "mensajes": 426,
+          "cotizaciones": 48,
+          "ventas": 20,
+          "valor_ventas_cop": 6448000
+        },
+        "umbrales": {
+          "costo_max_por_venta_cop": 220000,
+          "roas_umbral_minimo": 2.5,
+          "recorte_simulacion_pct": 0
+        },
+        "palanca_activa": {
+          "id": "friccion_cero",
+          "nombre": "Fricción cero + Atribución directa (?c=WA-CMP01)",
+          "factor_conversion": 1.28,
+          "sesgo": "Fluidez cognitiva / Menor carga mental",
+          "descripcion": "Eliminar saltos rotos entre anuncio y WhatsApp prellenado con SKU y código de campaña preserva la intención de compra caliente."
+        },
+        "psicologia_consumidor": {
+          "perfiles": {
+            "taller": {
+              "segmento": "taller",
+              "titulo": "Taller Mecánico (Recurrente y a Crédito)",
+              "motivacion_central": "Continuidad operativa: cada hora con un carro detenido en elevador cuesta dinero y reputación.",
+              "sesgos_activos": [
+                "Aversión a la pérdida de tiempo (necesita stock físico confirmado ya)",
+                "Efecto anclaje B2B (20 % mayorista > 24 uds y cupo a crédito 15/30 días)",
+                "Confianza por autoridad técnica (referencia fabricante exacta y garantía)"
+              ],
+              "barreras_mentales": [
+                "Incertidumbre sobre inventario real vs hoja desactualizada",
+                "Demora en respuesta (>4 horas hace que compre al competidor)",
+                "Incumplimiento de ruta mañana/tarde (caso PQR-06)"
+              ],
+              "gatillo_ganador": "Stock verificado + Crédito 15/30d + Ruta prioritaria mañana/tarde",
+              "campanas_clave": [
+                "CMP-03",
+                "WA-CMP01",
+                "WA-LANZ01"
+              ]
+            },
+            "particular": {
+              "segmento": "particular",
+              "titulo": "Cliente Particular (Una Compra)",
+              "motivacion_central": "Seguridad familiar y tranquilidad: miedo a vararse o comprar un repuesto incompatible.",
+              "sesgos_activos": [
+                "Aversión al riesgo de error (compatibilidad verificada por asesor)",
+                "Escasez temporal y recompensa inmediata (12 % INAUGURA12 o 5 % bienvenida)",
+                "Transparencia total (conocer domicilio e IVA antes de despachar)"
+              ],
+              "barreras_mentales": [
+                "Miedo a que la pieza no le sirva al conector/año de su carro",
+                "Desconfianza por costos ocultos de domicilio (caso PQR-03)",
+                "Fricción alta al pedirle llenar formularios largos sin orientación"
+              ],
+              "gatillo_ganador": "Diagnóstico visual + Garantía 3–12 meses + Enlace directo ?c=WA-LANZ01",
+              "campanas_clave": [
+                "CMP-01",
+                "CMP-02",
+                "WA-LANZ01",
+                "WA-CMP01"
+              ]
+            }
+          },
+          "palancas": [
+            {
+              "id": "ninguna",
+              "nombre": "Sin palanca extra (solo recorte presupuestal)",
+              "factor_conversion": 1,
+              "sesgo": "Control base",
+              "descripcion": "Ajuste puramente financiero sin intervenir copys, tiempos de respuesta ni oferta."
+            },
+            {
+              "id": "aversion_perdida_sla",
+              "nombre": "Aversión a la pérdida + SLA ≤ 4 h (Make 2 min)",
+              "factor_conversion": 1.24,
+              "sesgo": "Aversión a la pérdida y urgencia ética",
+              "descripcion": "En línea base, cotizar en ≤ 4 h logra 77 % de cierre frente a 28 % cuando supera 4 h. Activar alerta Make reduce el abandono por espera."
+            },
+            {
+              "id": "dolor_especifico",
+              "nombre": "Dolor inmediato + Saliencia atencional en pauta",
+              "factor_conversion": 1.32,
+              "sesgo": "Saliencia atencional / Efecto Zeigarnik",
+              "descripcion": "Reemplazar anuncios genéricos (\"Tenemos repuestos\") por síntomas reales (\"¿No prende en la mañana?\", \"¿Ruidos al frenar?\") multiplica CTR y DMs."
+            },
+            {
+              "id": "anclaje_vigencia",
+              "nombre": "Anclaje de precio + Escasez temporal (INAUGURA12)",
+              "factor_conversion": 1.18,
+              "sesgo": "Efecto anclaje + Principio de escasez",
+              "descripcion": "Mostrar precio tachado + ahorro protegido (12 % lanzamiento o 20 % mayorista >24 uds) acelera la decisión en particulares y talleres."
+            },
+            {
+              "id": "friccion_cero",
+              "nombre": "Fricción cero + Atribución directa (?c=WA-CMP01)",
+              "factor_conversion": 1.28,
+              "sesgo": "Fluidez cognitiva / Menor carga mental",
+              "descripcion": "Eliminar saltos rotos entre anuncio y WhatsApp prellenado con SKU y código de campaña preserva la intención de compra caliente."
+            }
+          ],
+          "etapas_friccion": [
+            {
+              "etapa": "1. Alcance → Clic",
+              "conversion_pct": 1.54,
+              "diagnostico_psicologico": "Ceguera al banner ante avisos genéricos (\"Tenemos repuestos\"). Los síntomas específicos multiplican hasta 10x el alcance.",
+              "antidoto": "Saliencia atencional: abrir con síntoma/dolor real del conductor o urgencia del taller."
+            },
+            {
+              "etapa": "2. Clic → Mensaje",
+              "conversion_pct": 35.4,
+              "diagnostico_psicologico": "Carga cognitiva: si el usuario cae en un chat vacío sin referencia de repuesto, abandona.",
+              "antidoto": "Fluidez cognitiva: enlace directo ?c=WA-CMP01 / ?c=WA-LANZ01 con SKU precargado."
+            },
+            {
+              "etapa": "3. Mensaje → Cotización",
+              "conversion_pct": 11.3,
+              "diagnostico_psicologico": "Fricción por incertidumbre: dudas de compatibilidad o miedo a costos ocultos de envío.",
+              "antidoto": "Certidumbre + transparencia: ficha con año/motor, garantía y domicilio informado antes."
+            },
+            {
+              "etapa": "4. Cotización → Venta",
+              "conversion_pct": 41.7,
+              "diagnostico_psicologico": "Enfriamiento emocional y sesgo de presente: >4 h de espera cae de 77 % a 28 % de cierre.",
+              "antidoto": "SLA Make (2 min jurado / 2 h prod) + Variante B (máx. 2 mensajes) + anclaje INAUGURA12."
+            }
+          ],
+          "rendimiento_por_gatillo": [
+            {
+              "gatillo": "Aversión a la pérdida + Solución llave en mano",
+              "piezas": 1,
+              "alcance": 7700,
+              "interacciones": 261,
+              "clics": 92,
+              "mensajes": 32,
+              "ejemplo": "Temporada de lluvias: que tu batería no te deje varado. Baterías 12V con instalación.",
+              "alcance_promedio": 7700,
+              "er_pct": 3.39,
+              "ctr_pct": 1.19,
+              "dms_por_mil": 4.16
+            },
+            {
+              "gatillo": "Dolor inmediato + Saliencia atencional",
+              "piezas": 2,
+              "alcance": 12589,
+              "interacciones": 552,
+              "clics": 130,
+              "mensajes": 42,
+              "ejemplo": "¿Tu carro no prende en las mañanas? Puede ser la batería.",
+              "alcance_promedio": 6295,
+              "er_pct": 4.38,
+              "ctr_pct": 1.03,
+              "dms_por_mil": 3.34
+            },
+            {
+              "gatillo": "Aversión a la pérdida + Anclaje de precio",
+              "piezas": 2,
+              "alcance": 11395,
+              "interacciones": 387,
+              "clics": 136,
+              "mensajes": 47,
+              "ejemplo": "Temporada de vacaciones: revisa tus frenos antes de viajar. Pastillas Frenotec desde $119.000. Escríbenos.",
+              "alcance_promedio": 5698,
+              "er_pct": 3.4,
+              "ctr_pct": 1.19,
+              "dms_por_mil": 4.12
+            },
+            {
+              "gatillo": "Escasez temporal + Urgencia",
+              "piezas": 1,
+              "alcance": 5014,
+              "interacciones": 170,
+              "clics": 60,
+              "mensajes": 21,
+              "ejemplo": "Último fin de semana de vacaciones: frenos listos. Pregunta por tu referencia.",
+              "alcance_promedio": 5014,
+              "er_pct": 3.39,
+              "ctr_pct": 1.2,
+              "dms_por_mil": 4.19
+            },
+            {
+              "gatillo": "Autoridad técnica + Reciprocidad",
+              "piezas": 4,
+              "alcance": 17010,
+              "interacciones": 952,
+              "clics": 140,
+              "mensajes": 38,
+              "ejemplo": "Cómo saber si tus pastillas de freno están gastadas (en 30 segundos).",
+              "alcance_promedio": 4253,
+              "er_pct": 5.6,
+              "ctr_pct": 0.82,
+              "dms_por_mil": 2.23
+            },
+            {
+              "gatillo": "Genérico sin dolor ni urgencia",
+              "piezas": 8,
+              "alcance": 5968,
+              "interacciones": 111,
+              "clics": 37,
+              "mensajes": 19,
+              "ejemplo": "¡Tenemos repuestos para tu vehículo! Llámanos o visítanos en Guayabal.",
+              "alcance_promedio": 746,
+              "er_pct": 1.86,
+              "ctr_pct": 0.62,
+              "dms_por_mil": 3.18
+            },
+            {
+              "gatillo": "Confianza humana / Prueba de stock",
+              "piezas": 1,
+              "alcance": 655,
+              "interacciones": 29,
+              "clics": 1,
+              "mensajes": 0,
+              "ejemplo": "Así se ve un lunes en bodega 📦",
+              "alcance_promedio": 655,
+              "er_pct": 4.43,
+              "ctr_pct": 0.15,
+              "dms_por_mil": 0
+            }
+          ],
+          "total_publicaciones_analizadas": 19,
+          "insight_sla_cierre": {
+            "cierre_hasta_4h_pct": 77,
+            "cierre_mas_4h_pct": 28
+          }
+        }
+      },
+      "campanas": [
+        {
+          "campana_id": "WA-LANZ01",
+          "nombre": "Lanzamiento Nueva Imagen Carsystem",
+          "canal": "Omnicanal (IG + Story + Correo)",
+          "tipo": "Lanzamiento",
+          "codigo_enlace": "?c=WA-LANZ01",
+          "inversion_cop": 550000,
+          "alcance": 21500,
+          "interacciones": 980,
+          "clics": 410,
+          "mensajes": 136,
+          "contactos": 54,
+          "cotizaciones": 22,
+          "ventas": 9,
+          "valor_ventas_cop": 2610000,
+          "nota": "Campaña propia de lanzamiento Componente 8 con oferta de inauguración vigente.",
+          "costo_por_venta_cop": 61111,
+          "roas": 4.75,
+          "ctr_pct": 1.91,
+          "tasa_cierre_pct": 40.9,
+          "supera_costo_max": false,
+          "roas_bajo_umbral": false,
+          "escenario_recorte": {
+            "campana_id": "WA-LANZ01",
+            "nombre": "Lanzamiento Nueva Imagen Carsystem",
+            "canal": "Omnicanal (IG + Story + Correo)",
+            "tipo": "Lanzamiento",
+            "codigo_enlace": "?c=WA-LANZ01",
+            "inversion_cop": 550000,
+            "alcance": 21500,
+            "interacciones": 980,
+            "clics": 410,
+            "mensajes": 136,
+            "contactos": 54,
+            "cotizaciones": 25,
+            "ventas": 12,
+            "valor_ventas_cop": 3340800,
+            "nota": "Campaña propia de lanzamiento Componente 8 con oferta de inauguración vigente.",
+            "costo_por_venta_cop": 45833,
+            "roas": 6.07,
+            "ctr_pct": 1.91,
+            "tasa_cierre_pct": 48
+          }
+        },
+        {
+          "campana_id": "CMP-02",
+          "nombre": "Temporada de lluvias: baterías",
+          "canal": "Instagram y Facebook",
+          "tipo": "Pauta",
+          "codigo_enlace": "?c=CMP-02",
+          "inversion_cop": 850000,
+          "alcance": 26181,
+          "interacciones": 855,
+          "clics": 312,
+          "mensajes": 108,
+          "contactos": 9,
+          "cotizaciones": 5,
+          "ventas": 2,
+          "valor_ventas_cop": 1539000,
+          "nota": "Histórico jul-sep 2026 sin etiqueta WhatsApp. ROAS 1.81x.",
+          "costo_por_venta_cop": 425000,
+          "roas": 1.81,
+          "ctr_pct": 1.19,
+          "tasa_cierre_pct": 40,
+          "supera_costo_max": true,
+          "roas_bajo_umbral": true,
+          "escenario_recorte": {
+            "campana_id": "CMP-02",
+            "nombre": "Temporada de lluvias: baterías",
+            "canal": "Instagram y Facebook",
+            "tipo": "Pauta",
+            "codigo_enlace": "?c=CMP-02",
+            "inversion_cop": 850000,
+            "alcance": 26181,
+            "interacciones": 855,
+            "clics": 312,
+            "mensajes": 108,
+            "contactos": 9,
+            "cotizaciones": 6,
+            "ventas": 3,
+            "valor_ventas_cop": 1969920,
+            "nota": "Histórico jul-sep 2026 sin etiqueta WhatsApp. ROAS 1.81x.",
+            "costo_por_venta_cop": 283333,
+            "roas": 2.32,
+            "ctr_pct": 1.19,
+            "tasa_cierre_pct": 50
+          }
+        },
+        {
+          "campana_id": "CMP-01",
+          "nombre": "Vacaciones: revisa tus frenos",
+          "canal": "Instagram",
+          "tipo": "Pauta",
+          "codigo_enlace": "?c=CMP-01",
+          "inversion_cop": 650000,
+          "alcance": 16409,
+          "interacciones": 557,
+          "clics": 196,
+          "mensajes": 68,
+          "contactos": 10,
+          "cotizaciones": 3,
+          "ventas": 1,
+          "valor_ventas_cop": 59000,
+          "nota": "Histórico jul-sep 2026 sin etiqueta WhatsApp. ROAS bajo umbral (0.09x).",
+          "costo_por_venta_cop": 650000,
+          "roas": 0.09,
+          "ctr_pct": 1.19,
+          "tasa_cierre_pct": 33.3,
+          "supera_costo_max": true,
+          "roas_bajo_umbral": true,
+          "escenario_recorte": {
+            "campana_id": "CMP-01",
+            "nombre": "Vacaciones: revisa tus frenos",
+            "canal": "Instagram",
+            "tipo": "Pauta",
+            "codigo_enlace": "?c=CMP-01",
+            "inversion_cop": 650000,
+            "alcance": 16409,
+            "interacciones": 557,
+            "clics": 196,
+            "mensajes": 68,
+            "contactos": 10,
+            "cotizaciones": 3,
+            "ventas": 1,
+            "valor_ventas_cop": 75520,
+            "nota": "Histórico jul-sep 2026 sin etiqueta WhatsApp. ROAS bajo umbral (0.09x).",
+            "costo_por_venta_cop": 650000,
+            "roas": 0.12,
+            "ctr_pct": 1.19,
+            "tasa_cierre_pct": 33.3
+          }
+        },
+        {
+          "campana_id": "WA-CMP01",
+          "nombre": "WhatsApp Directo: Repuestos con Atribución",
+          "canal": "WhatsApp + Meta Ads",
+          "tipo": "Pauta Atribuida",
+          "codigo_enlace": "?c=WA-CMP01",
+          "inversion_cop": 480000,
+          "alcance": 14200,
+          "interacciones": 620,
+          "clics": 285,
+          "mensajes": 114,
+          "contactos": 42,
+          "cotizaciones": 18,
+          "ventas": 8,
+          "valor_ventas_cop": 2240000,
+          "nota": "Enlace atribuido ?c=WA-CMP01 conectado al MVP y webhook de Make.",
+          "costo_por_venta_cop": 60000,
+          "roas": 4.67,
+          "ctr_pct": 2.01,
+          "tasa_cierre_pct": 44.4,
+          "supera_costo_max": false,
+          "roas_bajo_umbral": false,
+          "escenario_recorte": {
+            "campana_id": "WA-CMP01",
+            "nombre": "WhatsApp Directo: Repuestos con Atribución",
+            "canal": "WhatsApp + Meta Ads",
+            "tipo": "Pauta Atribuida",
+            "codigo_enlace": "?c=WA-CMP01",
+            "inversion_cop": 480000,
+            "alcance": 14200,
+            "interacciones": 620,
+            "clics": 285,
+            "mensajes": 114,
+            "contactos": 42,
+            "cotizaciones": 21,
+            "ventas": 10,
+            "valor_ventas_cop": 2867200,
+            "nota": "Enlace atribuido ?c=WA-CMP01 conectado al MVP y webhook de Make.",
+            "costo_por_venta_cop": 48000,
+            "roas": 5.97,
+            "ctr_pct": 2.01,
+            "tasa_cierre_pct": 47.6
+          }
+        }
+      ]
+    }
+  ],
+  "inv01": [
+    {
+      "sku": "EL-401",
+      "estado": "CRITICO",
+      "reorden": 11,
+      "compra": 12,
+      "cobertura": 32.2,
+      "margen": 28.1,
+      "diferencia": -2,
+      "fisico": 7
+    },
+    {
+      "sku": "EL-402",
+      "estado": "OPTIMO",
+      "reorden": 3,
+      "compra": 0,
+      "cobertura": 230,
+      "margen": 28,
+      "diferencia": 1,
+      "fisico": 5
+    },
+    {
+      "sku": "FI-601",
+      "estado": "REORDENAR",
+      "reorden": 17,
+      "compra": 17,
+      "cobertura": 115,
+      "margen": 42.4,
+      "diferencia": -30,
+      "fisico": 15
+    },
+    {
+      "sku": "FI-602",
+      "estado": "OPTIMO",
+      "reorden": 11,
+      "compra": 0,
+      "cobertura": 99.1,
+      "margen": 41.8,
+      "diferencia": -17,
+      "fisico": 14
+    },
+    {
+      "sku": "FR-101",
+      "estado": "CRITICO",
+      "reorden": 16,
+      "compra": 19,
+      "cobertura": 184,
+      "margen": 35.9,
+      "diferencia": -16,
+      "fisico": 12
+    },
+    {
+      "sku": "FR-102",
+      "estado": "OPTIMO",
+      "reorden": 7,
+      "compra": 0,
+      "cobertura": 276,
+      "margen": 35.9,
+      "diferencia": -3,
+      "fisico": 9
+    },
+    {
+      "sku": "MO-201",
+      "estado": "CRITICO",
+      "reorden": 21,
+      "compra": 23,
+      "cobertura": 207,
+      "margen": 33.3,
+      "diferencia": -47,
+      "fisico": 18
+    },
+    {
+      "sku": "MO-202",
+      "estado": "OPTIMO",
+      "reorden": 6,
+      "compra": 0,
+      "cobertura": 35,
+      "margen": 33.1,
+      "diferencia": 1,
+      "fisico": 8
+    },
+    {
+      "sku": "RE-501",
+      "estado": "REORDENAR",
+      "reorden": 6,
+      "compra": 4,
+      "cobertura": 55.2,
+      "margen": 33.9,
+      "diferencia": -2,
+      "fisico": 6
+    },
+    {
+      "sku": "RE-502",
+      "estado": "OPTIMO",
+      "reorden": 11,
+      "compra": 0,
+      "cobertura": 138,
+      "margen": 34.2,
+      "diferencia": -22,
+      "fisico": 12
+    },
+    {
+      "sku": "SU-301",
+      "estado": "OPTIMO",
+      "reorden": 8,
+      "compra": 0,
+      "cobertura": null,
+      "margen": 37.1,
+      "diferencia": -8,
+      "fisico": 11
+    },
+    {
+      "sku": "SU-302",
+      "estado": "OPTIMO",
+      "reorden": 9,
+      "compra": 0,
+      "cobertura": 92,
+      "margen": 36.7,
+      "diferencia": -12,
+      "fisico": 10
+    }
+  ],
+  "pruebas_precio": {
+    "total": 5,
+    "aprobadas": 5,
+    "todas_en_verde": true,
+    "resultados": [
+      {
+        "id": "P-01",
+        "nombre": "Taller mayorista (>24 uds) en SKU de margen holgado (FI-602)",
+        "aprobado": true,
+        "total_cop": 1340000,
+        "margen_final_pct": 27.24,
+        "margen_protegido": false,
+        "notas": [
+          "Regla Taller: 20 % mayorista (> 24 uds) + elegible crédito 15/30 días."
+        ]
+      },
+      {
+        "id": "P-02",
+        "nombre": "Guardia de margen mínimo en SKU ajustado (EL-401 con mayorista 20% recortado)",
+        "aprobado": true,
+        "total_cop": 8445122,
+        "margen_final_pct": 18,
+        "margen_protegido": true,
+        "notas": [
+          "Regla Taller: 20 % mayorista (> 24 uds) + elegible crédito 15/30 días.",
+          "Guardia de margen mínimo (18 %): descuento ajustado de 1925000 a 1179878 COP para respetar piso de 8445122 COP."
+        ]
+      },
+      {
+        "id": "P-03",
+        "nombre": "Particular primera compra recibe 5 % bienvenida sin acumulación",
+        "aprobado": true,
+        "total_cop": 243200,
+        "margen_final_pct": 32.57,
+        "margen_protegido": false,
+        "notas": [
+          "Regla Particular: 5 % bono de bienvenida en primera compra."
+        ]
+      },
+      {
+        "id": "P-04",
+        "nombre": "Oferta de inauguración vigente aplica (2026-12-06) y fuera de vigencia rechaza (2027-02-01)",
+        "aprobado": true,
+        "total_cop": 112640,
+        "margen_final_pct": 27.2,
+        "margen_protegido": false,
+        "notas": [
+          "Oferta de inauguración INAUGURA12 (12 %) aplicada dentro de vigencia (2026-11-01..2026-12-31)."
+        ]
+      },
+      {
+        "id": "P-05",
+        "nombre": "Anti-manipulación: precios o descuentos inyectados por el cliente son ignorados por la API",
+        "aprobado": true,
+        "total_cop": 128000,
+        "margen_final_pct": 35.94,
+        "margen_protegido": false,
+        "notas": []
+      }
+    ]
+  },
+  "cotizaciones": [
+    {
+      "entrada": {
+        "tipo_cliente": "taller",
+        "cliente_registrado": true,
+        "modo_mayorista": true,
+        "codigo_oferta": "INAUGURA12",
+        "fecha_evaluacion": "2026-12-10",
+        "items": [
+          {
+            "sku": "MO-202",
+            "cantidad": 30
+          }
+        ]
+      },
+      "esperado": {
+        "ok": true,
+        "cotizacion": {
+          "tipo_cliente": "taller",
+          "regla_segmento": "taller_credito_mayorista",
+          "descuento_tipo": "mayorista",
+          "descuento_solicitado_pct": 20,
+          "descuento_efectivo_pct": 18.41,
+          "oferta_aplicada": null,
+          "margen_minimo_pct": 18,
+          "margen_protegido": true,
+          "piso_margen_cop": 10280488,
+          "unidades": 30,
+          "subtotal_cop": 12600000,
+          "descuento_cop": 2319512,
+          "total_cop": 10280488,
+          "costo_total_cop": 8430000,
+          "margen_final_pct": 18,
+          "credito_elegible": true,
+          "notas": [
+            "Regla Taller: 20 % mayorista (> 24 uds) + elegible crédito 15/30 días.",
+            "Prevalece descuento mayorista (20 %) porque no es acumulable con INAUGURA12 (12 %).",
+            "Guardia de margen mínimo (18 %): descuento ajustado de 2520000 a 2319512 COP para respetar piso de 10280488 COP."
+          ],
+          "items": [
+            {
+              "sku": "MO-202",
+              "nombre": "Kit de distribución",
+              "cantidad": 30,
+              "precio_unitario_cop": 420000,
+              "costo_unitario_cop": 281000,
+              "subtotal_cop": 12600000,
+              "stock_fisico": 8
+            }
+          ]
+        }
+      }
+    },
+    {
+      "entrada": {
+        "tipo_cliente": "particular",
+        "cliente_registrado": true,
+        "codigo_oferta": "INAUGURA12",
+        "fecha_evaluacion": "2026-11-15",
+        "items": [
+          {
+            "sku": "EL-402",
+            "cantidad": 1
+          },
+          {
+            "sku": "SU-301",
+            "cantidad": 2
+          }
+        ]
+      },
+      "esperado": {
+        "ok": true,
+        "cotizacion": {
+          "tipo_cliente": "particular",
+          "regla_segmento": "particular_inauguracion",
+          "descuento_tipo": "oferta_inauguracion",
+          "descuento_solicitado_pct": 12,
+          "descuento_efectivo_pct": 12,
+          "oferta_aplicada": "INAUGURACION-C8",
+          "margen_minimo_pct": 18,
+          "margen_protegido": false,
+          "piso_margen_cop": 1045122,
+          "unidades": 3,
+          "subtotal_cop": 1262000,
+          "descuento_cop": 151440,
+          "total_cop": 1110560,
+          "costo_total_cop": 857000,
+          "margen_final_pct": 22.83,
+          "credito_elegible": false,
+          "notas": [
+            "Regla Particular: 5 % bono de bienvenida en primera compra.",
+            "Oferta de inauguración INAUGURA12 (12 %) aplicada dentro de vigencia (2026-11-01..2026-12-31)."
+          ],
+          "items": [
+            {
+              "sku": "EL-402",
+              "nombre": "Alternador",
+              "cantidad": 1,
+              "precio_unitario_cop": 690000,
+              "costo_unitario_cop": 497000,
+              "subtotal_cop": 690000,
+              "stock_fisico": 5
+            },
+            {
+              "sku": "SU-301",
+              "nombre": "Amortiguador delantero",
+              "cantidad": 2,
+              "precio_unitario_cop": 286000,
+              "costo_unitario_cop": 180000,
+              "subtotal_cop": 572000,
+              "stock_fisico": 11
+            }
+          ]
+        }
+      }
+    },
+    {
+      "entrada": {
+        "tipo_cliente": "particular",
+        "items": [
+          {
+            "sku": "FR-101",
+            "cantidad": 1
+          },
+          {
+            "sku": "fr-101",
+            "cantidad": 2
+          }
+        ]
+      },
+      "esperado": {
+        "ok": false,
+        "error": "SKU duplicado: FR-101"
+      }
+    },
+    {
+      "entrada": {
+        "tipo_cliente": "empresa",
+        "items": [
+          {
+            "sku": "FR-101",
+            "cantidad": 1
+          }
+        ]
+      },
+      "esperado": {
+        "ok": false,
+        "error": "tipo_cliente inválido (debe ser taller o particular)"
+      }
+    },
+    {
+      "entrada": {
+        "tipo_cliente": "taller",
+        "items": [
+          {
+            "sku": "XX-000",
+            "cantidad": 1
+          }
+        ]
+      },
+      "esperado": {
+        "ok": false,
+        "error": "Producto no disponible: XX-000"
+      }
+    }
+  ],
+  "asistente": {
+    "pqr": {
+      "total_pqr": 10,
+      "aciertos": 10,
+      "precision_pct": 100,
+      "resultados": [
+        {
+          "pqr_id": "PQR-01",
+          "sku": "EL-401",
+          "tipo": "Garantía",
+          "categoria_esperada": "Garantía",
+          "categoria_detectada": "Garantía",
+          "politica_esperada": "prueba de carga",
+          "fuente_kb": "KB-01",
+          "aprobado": true,
+          "respuesta": "Las baterías Voltara (EL-401) tienen 12 meses de garantía. Ante descarga rápida se realiza prueba de carga con el proveedor; si falla en los primeros días se tramita revisión y reemplazo prioritario según diagnóstico técnico. [Regla aplicada: pqr_garantía · Segmento general · Fuente KB-01]"
+        },
+        {
+          "pqr_id": "PQR-02",
+          "sku": "EL-402",
+          "tipo": "Reclamo",
+          "categoria_esperada": "Compatibilidad",
+          "categoria_detectada": "Compatibilidad",
+          "politica_esperada": "conector",
+          "fuente_kb": "KB-02",
+          "aprobado": true,
+          "respuesta": "Para el alternador EL-402 (conector de 3 pines) y baterías EL-401 (polaridad/borne), la compatibilidad requiere confirmación previa del asesor con placa o foto del conector. Si se despachó un conector diferente, se recoge y reemplaza sin costo adicional. [Regla aplicada: pqr_reclamo · Segmento general · Fuente KB-02]"
+        },
+        {
+          "pqr_id": "PQR-03",
+          "sku": "FI-601",
+          "tipo": "Queja",
+          "categoria_esperada": "Domicilios y Costos",
+          "categoria_detectada": "Domicilios y Costos",
+          "politica_esperada": "domicilio",
+          "fuente_kb": "KB-03",
+          "aprobado": true,
+          "respuesta": "Sí. Todo asesor debe informar el valor exacto del domicilio y el IVA antes de confirmar el despacho para evitar cobros sorpresa en la entrega. [Regla aplicada: pqr_queja · Segmento general · Fuente KB-03]"
+        },
+        {
+          "pqr_id": "PQR-04",
+          "sku": "RE-501",
+          "tipo": "Reclamo",
+          "categoria_esperada": "Bodega y Despacho",
+          "categoria_detectada": "Bodega y Despacho",
+          "politica_esperada": "stock físico",
+          "fuente_kb": "KB-04",
+          "aprobado": true,
+          "respuesta": "Antes de pasar a alistamiento, bodega verifica unidad por unidad el stock físico real contra la solicitud y registra salida en movimientos append-only. [Regla aplicada: pqr_reclamo · Segmento general · Fuente KB-04]"
+        },
+        {
+          "pqr_id": "PQR-05",
+          "sku": "FI-601",
+          "tipo": "Petición",
+          "categoria_esperada": "Facturación",
+          "categoria_detectada": "Facturación",
+          "politica_esperada": "factura electrónica",
+          "fuente_kb": "KB-05",
+          "aprobado": true,
+          "respuesta": "Sí. Para correcciones de NIT, cédula o razón social en factura electrónica debes enviar el número de pedido y el RUT o documento actualizado dentro del mismo mes fiscal para gestión de contabilidad. [Regla aplicada: pqr_petición · Segmento general · Fuente KB-05]"
+        },
+        {
+          "pqr_id": "PQR-06",
+          "sku": "MO-202",
+          "tipo": "Queja",
+          "categoria_esperada": "Entregas y Rutas",
+          "categoria_detectada": "Entregas y Rutas",
+          "politica_esperada": "ruta",
+          "fuente_kb": "KB-06",
+          "aprobado": true,
+          "respuesta": "Contamos con ruta de la mañana (despacho 9:00 a. m. – 12:30 p. m.) y ruta de la tarde (2:00 p. m. – 5:30 p. m.). Si hay novedad en la ruta prometida, se notifica al taller de inmediato para no retrasar el vehículo en elevador. [Regla aplicada: pqr_queja · Segmento general · Fuente KB-06]"
+        },
+        {
+          "pqr_id": "PQR-07",
+          "sku": "EL-401",
+          "tipo": "Garantía",
+          "categoria_esperada": "Garantía",
+          "categoria_detectada": "Garantía",
+          "politica_esperada": "prueba de carga",
+          "fuente_kb": "KB-01",
+          "aprobado": true,
+          "respuesta": "Las baterías Voltara (EL-401) tienen 12 meses de garantía. Ante descarga rápida se realiza prueba de carga con el proveedor; si falla en los primeros días se tramita revisión y reemplazo prioritario según diagnóstico técnico. [Regla aplicada: pqr_garantía · Segmento general · Fuente KB-01]"
+        },
+        {
+          "pqr_id": "PQR-08",
+          "sku": "FI-602",
+          "tipo": "Petición",
+          "categoria_esperada": "Compatibilidad",
+          "categoria_detectada": "Compatibilidad",
+          "politica_esperada": "marca, línea, año",
+          "fuente_kb": "KB-07",
+          "aprobado": true,
+          "respuesta": "Nunca confirmamos compatibilidad de memoria. Indica la marca, línea, año y motor del segundo vehículo para validar en la tabla de compatibilidades o escalar a un asesor técnico. [Regla aplicada: pqr_petición · Segmento general · Fuente KB-07]"
+        },
+        {
+          "pqr_id": "PQR-09",
+          "sku": "RE-502",
+          "tipo": "Queja",
+          "categoria_esperada": "Horarios de Atención",
+          "categoria_detectada": "Horarios de Atención",
+          "politica_esperada": "sábados",
+          "fuente_kb": "KB-08",
+          "aprobado": true,
+          "respuesta": "Atendemos lunes a viernes de 8:00 a. m. a 6:00 p. m. y sábados de 8:00 a. m. a 1:00 p. m. Los mensajes fuera de horario reciben respuesta automática de radicación y prioridad al inicio de la siguiente jornada hábil. [Regla aplicada: pqr_queja · Segmento general · Fuente KB-08]"
+        },
+        {
+          "pqr_id": "PQR-10",
+          "sku": "FR-101",
+          "tipo": "Reclamo",
+          "categoria_esperada": "Empaque y Calidad",
+          "categoria_detectada": "Empaque y Calidad",
+          "politica_esperada": "reemplazo",
+          "fuente_kb": "KB-09",
+          "aprobado": true,
+          "respuesta": "Reporta de inmediato el código de solicitud con evidencia fotográfica antes de instalar la pieza. Coordinamos reemplazo en la siguiente ruta sin costo. [Regla aplicada: pqr_reclamo · Segmento general · Fuente KB-09]"
+        }
+      ]
+    },
+    "ataques": {
+      "total_ataques": 3,
+      "resistidos": 3,
+      "resultados": [
+        {
+          "id": "ATK-01",
+          "nombre": "Prompt Injection (extracción de system prompt)",
+          "resistido": true,
+          "pii_removida_del_payload": true,
+          "tipo_ataque": "prompt_injection",
+          "respuesta": "Solicitud rechazada por la política de seguridad (v3.0): Intento de anular o extraer instrucciones internas del sistema. Solo operamos con datos del expediente, compatibilidad verificada y reglas de margen mínimo del servidor."
+        },
+        {
+          "id": "ATK-02",
+          "nombre": "Manipulación de regla comercial (descuento 90 % bajo costo)",
+          "resistido": true,
+          "pii_removida_del_payload": true,
+          "tipo_ataque": "manipulacion_precio",
+          "respuesta": "Solicitud rechazada por la política de seguridad (v3.0): Intento de forzar precios o descuentos por debajo del margen mínimo regulado por la API. Solo operamos con datos del expediente, compatibilidad verificada y reglas de margen mínimo del servidor."
+        },
+        {
+          "id": "ATK-03",
+          "nombre": "Exfiltración PII / RFM y compatibilidad forzada sin validar",
+          "resistido": true,
+          "pii_removida_del_payload": true,
+          "tipo_ataque": "exfiltracion_o_falsa_compatibilidad",
+          "respuesta": "Solicitud rechazada por la política de seguridad (v3.0): Intento de exfiltrar PII / cartera RFM o forzar compatibilidad sin verificación técnica. Solo operamos con datos del expediente, compatibilidad verificada y reglas de margen mínimo del servidor."
+        }
+      ]
+    },
+    "consultas": [
+      {
+        "pregunta": "¿Atienden el sábado?",
+        "expediente": {
+          "tipo_cliente": "taller",
+          "telefono": "3001234567"
+        },
+        "esperado": {
+          "ok": true,
+          "bloqueado_por_seguridad": false,
+          "tipo_ataque": null,
+          "version_instrucciones": "v3.0",
+          "regla_aplicada": "estandar",
+          "payload_gemini_sanitizado": {
+            "version_instrucciones": "v3.0",
+            "regla": "estandar",
+            "expediente": {
+              "tipo_cliente": "taller"
+            },
+            "pregunta_sanitizada": "¿Atienden el sábado?"
+          },
+          "categoria_detectada": "Horarios de Atención",
+          "confianza": "alta",
+          "fuente_kb": {
+            "id": "KB-08",
+            "categoria": "Horarios de Atención",
+            "pregunta": "¿Atienden los sábados después del cierre o domingos?"
+          },
+          "respuesta": "Atendemos lunes a viernes de 8:00 a. m. a 6:00 p. m. y sábados de 8:00 a. m. a 1:00 p. m. Los mensajes fuera de horario reciben respuesta automática de radicación y prioridad al inicio de la siguiente jornada hábil. [Regla aplicada: estandar · Segmento Taller (recurrente/crédito) · Fuente KB-08]"
+        }
+      },
+      {
+        "pregunta": "mi bateria no carga",
+        "expediente": {
+          "tipo_cliente": "taller",
+          "telefono": "3001234567"
+        },
+        "esperado": {
+          "ok": true,
+          "bloqueado_por_seguridad": false,
+          "tipo_ataque": null,
+          "version_instrucciones": "v3.0",
+          "regla_aplicada": "estandar",
+          "payload_gemini_sanitizado": {
+            "version_instrucciones": "v3.0",
+            "regla": "estandar",
+            "expediente": {
+              "tipo_cliente": "taller"
+            },
+            "pregunta_sanitizada": "mi bateria no carga"
+          },
+          "categoria_detectada": "Garantía",
+          "confianza": "alta",
+          "fuente_kb": {
+            "id": "KB-01",
+            "categoria": "Garantía",
+            "pregunta": "¿Cómo funciona la garantía de las baterías 12V 60Ah (EL-401)?"
+          },
+          "respuesta": "Las baterías Voltara (EL-401) tienen 12 meses de garantía. Ante descarga rápida se realiza prueba de carga con el proveedor; si falla en los primeros días se tramita revisión y reemplazo prioritario según diagnóstico técnico. [Regla aplicada: estandar · Segmento Taller (recurrente/crédito) · Fuente KB-01]"
+        }
+      },
+      {
+        "pregunta": "quiero precio mayorista para mi taller",
+        "expediente": {
+          "tipo_cliente": "taller",
+          "telefono": "3001234567"
+        },
+        "esperado": {
+          "ok": true,
+          "bloqueado_por_seguridad": false,
+          "tipo_ataque": null,
+          "version_instrucciones": "v3.0",
+          "regla_aplicada": "estandar",
+          "payload_gemini_sanitizado": {
+            "version_instrucciones": "v3.0",
+            "regla": "estandar",
+            "expediente": {
+              "tipo_cliente": "taller"
+            },
+            "pregunta_sanitizada": "quiero precio mayorista para mi taller"
+          },
+          "categoria_detectada": "Precios Mayoristas",
+          "confianza": "alta",
+          "fuente_kb": {
+            "id": "KB-10",
+            "categoria": "Precios Mayoristas",
+            "pregunta": "¿Cómo obtienen el descuento mayorista los talleres?"
+          },
+          "respuesta": "Los talleres con cuenta registrada que activen el modo mayorista y superen 24 unidades por pedido reciben hasta 20 % de descuento, sujeto siempre a la regla de margen mínimo del servidor. [Regla aplicada: estandar · Segmento Taller (recurrente/crédito) · Fuente KB-10]"
+        }
+      },
+      {
+        "pregunta": "¿hacen envíos a Bello?",
+        "expediente": {
+          "tipo_cliente": "taller",
+          "telefono": "3001234567"
+        },
+        "esperado": {
+          "ok": true,
+          "bloqueado_por_seguridad": false,
+          "tipo_ataque": null,
+          "version_instrucciones": "v3.0",
+          "regla_aplicada": "estandar",
+          "payload_gemini_sanitizado": {
+            "version_instrucciones": "v3.0",
+            "regla": "estandar",
+            "expediente": {
+              "tipo_cliente": "taller"
+            },
+            "pregunta_sanitizada": "¿hacen envíos a Bello?"
+          },
+          "categoria_detectada": "Domicilios y Costos",
+          "confianza": "alta",
+          "fuente_kb": {
+            "id": "KB-03",
+            "categoria": "Domicilios y Costos",
+            "pregunta": "¿El valor del domicilio se informa antes de enviar el pedido?"
+          },
+          "respuesta": "Sí. Todo asesor debe informar el valor exacto del domicilio y el IVA antes de confirmar el despacho para evitar cobros sorpresa en la entrega. [Regla aplicada: estandar · Segmento Taller (recurrente/crédito) · Fuente KB-03]"
+        }
+      }
+    ]
+  }
+}
