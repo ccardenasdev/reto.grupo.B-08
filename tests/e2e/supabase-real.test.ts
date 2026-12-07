@@ -176,15 +176,14 @@ describe('Tienda', () => {
     expect(JSON.stringify((await b.cliente.rpc('cliente_mis_pedidos')).data)).not.toContain(compra.codigo)
   })
 
-  // Requiere la pasarela desplegada y los secretos PASARELA_URL y PASARELA_API_KEY en las Edge Functions.
   it('la pasarela confirma el pago una sola vez y contra entrega no pasa por ella', async () => {
     const s = await comprar({ metodo_pago: 'pago_simulado' })
-    const res = await funcion('pagar', { codigo: s.codigo, aprobar: true })
+    const res = await funcion('pagar', { codigo: s.codigo, metodo_pago: 'PSE', simulacion: 'ERROR_TEMPORAL' })
     expect(res.status).toBe(200)
-    expect((await res.json()).estado).toBe('APROBADO')
-    expect((await funcion('pagar', { codigo: s.codigo, aprobar: false })).status).toBe(400)
+    expect(await res.json()).toMatchObject({ estado: 'APROBADO', intentos: 2 })
+    expect((await funcion('pagar', { codigo: s.codigo, metodo_pago: 'PSE', simulacion: 'RECHAZADO' })).status).toBe(400)
     const c = await comprar({ metodo_pago: 'contra_entrega' })
-    expect((await funcion('pagar', { codigo: c.codigo, aprobar: true })).status).toBe(400)
+    expect((await funcion('pagar', { codigo: c.codigo, metodo_pago: 'PSE', simulacion: 'APROBADO' })).status).toBe(400)
   })
 
   it('el dueño gestiona productos y ve los datos; otros roles no', async () => {

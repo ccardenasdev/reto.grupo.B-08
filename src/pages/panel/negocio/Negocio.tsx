@@ -9,6 +9,7 @@ import Contenidos from './Contenidos'
 import Ecommerce from './Ecommerce'
 import Integraciones from './Integraciones'
 import Marketing from './Marketing'
+import Pagos from './Pagos'
 import Rfm from './Rfm'
 import Tablero from './Tablero'
 
@@ -24,6 +25,7 @@ const PESTANAS = [
   { id: 'indicadores', nombre: 'Indicadores', Vista: Tablero },
   { id: 'marketing', nombre: 'Marketing', Vista: Marketing },
   { id: 'ecommerce', nombre: 'E-Commerce', Vista: Ecommerce },
+  { id: 'pagos', nombre: 'Pagos', Vista: Pagos },
   { id: 'contenidos', nombre: 'Contenidos e IA', Vista: Contenidos },
   { id: 'rfm', nombre: 'Cartera RFM', Vista: Rfm },
   { id: 'integraciones', nombre: 'CSV y Make', Vista: Integraciones },

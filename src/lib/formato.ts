@@ -37,6 +37,8 @@ const ERRORES: Record<string, string> = {
   stock_insuficiente: 'No hay stock suficiente para este movimiento.',
   datos_invalidos: 'Revisa los datos ingresados.',
   estado_no_permite_descuento: 'El descuento solo se pide antes de enviar el precio.',
+  cancelacion_no_permitida: 'Solo se puede cancelar un pago pendiente.',
+  no_encontrado: 'No encontramos ese registro.',
 }
 
 export function mensajeError(e: { message?: string } | null | undefined) {
