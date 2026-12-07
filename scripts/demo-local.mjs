@@ -3,11 +3,12 @@
 // es simulado y se salta el MFA. Nada de este archivo llega al despliegue: los datos se borran al cerrar.
 import { spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
+import { existsSync } from 'node:fs'
 import http from 'node:http'
 import { manejarSeguimiento } from '../supabase/functions/_shared/consultar-seguimiento.ts'
 import { manejarCrearSolicitud } from '../supabase/functions/_shared/crear-solicitud.ts'
 import { manejarMake } from '../supabase/functions/_shared/negocio-make.ts'
-import { manejarSimularPago } from '../supabase/functions/_shared/simular-pago.ts'
+import { manejarPago } from '../supabase/functions/_shared/pagar.ts'
 import { como, crearBase, USUARIOS } from '../tests/db/harness.ts'
 
 const PUERTO_API = 54399
@@ -22,6 +23,11 @@ const CUENTAS = {
   'coordinadora@demo.local': { id: USUARIOS.coordinadora, clave: 'demo', aal: 'aal2' },
   'gerencia@demo.local': { id: USUARIOS.gerencia, clave: 'demo', aal: 'aal2' },
 }
+
+// La pasarela Carsystem Pay corre aparte (npm start en su carpeta). Su clave de API va en .env.local
+// sin prefijo VITE_, así que nunca llega al navegador.
+if (existsSync('.env.local')) process.loadEnvFile('.env.local')
+const PASARELA = { url: process.env.PASARELA_URL || 'http://localhost:3000', apiKey: process.env.PASARELA_API_KEY ?? '' }
 
 const db = await crearBase()
 
@@ -79,11 +85,13 @@ const FIRMAS = {
   consumir_limite: 'select public.consumir_limite($1, $2, $3) as r',
   crear_solicitud_publica: 'select public.crear_solicitud_publica($1::jsonb, $2::uuid) as r',
   consultar_seguimiento: 'select public.consultar_seguimiento($1, $2, $3) as r',
-  simular_pago: 'select public.simular_pago($1, $2) as r',
+  pasarela_preparar_pago: 'select public.pasarela_preparar_pago($1) as r',
+  pasarela_registrar_pago: 'select public.pasarela_registrar_pago($1, $2, $3::uuid, $4) as r',
 }
 const deps = {
   salt: 'solo-demo-local',
   origenes: [ORIGEN],
+  pasarela: PASARELA,
   obtenerUsuario: async (t) => leerToken(t)?.sub ?? null,
   rpc: async (nombre, args) => {
     const valores = Object.values(args).map((v) => (typeof v === 'object' && v !== null ? JSON.stringify(v) : v))
@@ -92,7 +100,7 @@ const deps = {
   },
 }
 
-// Make: sin MAKE_WEBHOOK_URL los avisos van al receptor local, como en producción sin la URL.
+// Make: sin MAKE_WEBHOOK_URL en .env.local los avisos van al receptor local, como en producción sin la URL.
 const comoResultado = (r) => (r.error ? { data: null, error: { message: r.error } } : { data: r.rows[0].r, error: null })
 const depsMake = {
   rpcComoUsuario: async (token, nombre, args) => {
@@ -107,7 +115,7 @@ const depsMake = {
 const MANEJADORES = {
   'crear-solicitud': (p) => manejarCrearSolicitud(p, deps),
   'consultar-seguimiento': (p) => manejarSeguimiento(p, deps),
-  'simular-pago': (p) => manejarSimularPago(p, deps),
+  pagar: (p) => manejarPago(p, deps),
   'negocio-make': (p) => manejarMake(p, depsMake),
 }
 
@@ -218,3 +226,8 @@ spawn(process.execPath, argumentos, {
 
 console.log(`\nDemo lista en ${ORIGEN}\nPanel: ${ORIGEN}/panel  ·  contraseña del personal: demo`)
 console.log(Object.keys(CUENTAS).join('\n'))
+console.log(
+  PASARELA.apiKey
+    ? `Pagos en línea: pasarela Carsystem Pay en ${PASARELA.url}`
+    : 'Aviso: falta PASARELA_API_KEY en .env.local; el pago en línea no funcionará.',
+)

@@ -51,10 +51,21 @@ export async function consultarSeguimiento(codigo: string, ultimos4: string): Pr
   }
 }
 
-export async function simularPago(codigo: string, aprobar: boolean): Promise<boolean> {
+export type ResultadoPago = {
+  estado: string
+  id_transaccion: string | null
+  codigo_respuesta: string | null
+  fecha: string | null
+  referencia: string
+  valor: number
+}
+
+/** Cobra el pedido a través de la pasarela Carsystem Pay. `null` si no se pudo procesar. */
+export async function pagar(codigo: string, aprobar: boolean): Promise<ResultadoPago | null> {
   try {
-    return (await llamar('simular-pago', { codigo, aprobar })).ok
+    const res = await llamar('pagar', { codigo, aprobar })
+    return res.ok ? await res.json() : null
   } catch {
-    return false
+    return null
   }
 }
