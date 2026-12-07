@@ -13,7 +13,7 @@ npm run demo
 
 Abre http://localhost:5173 con las migraciones y funciones reales sobre un Postgres en memoria. El panel está en `/panel`, con las cuentas `dueno@demo.local`, `asesor@demo.local`, `asesor2@demo.local`, `bodega@demo.local`, `coordinadora@demo.local` y `gerencia@demo.local`, todas con contraseña `demo`. Para el personal, el inicio de sesión es simulado y se salta el MFA. Los datos se borran al cerrar.
 
-Las cuentas de clientes sí recorren el flujo completo: registro, confirmación del correo, recuperación y cambio de contraseña, cambio de correo y verificación en dos pasos con códigos TOTP reales. Los correos no salen: se ven en http://localhost:54399/__demo/correos con su enlace listo para abrir.
+Las cuentas de clientes sí recorren el flujo completo: registro, confirmación del correo, recuperación y cambio de contraseña, cambio de correo y verificación en dos pasos con códigos TOTP reales. Los correos no salen: se ven en http://localhost:54399/__demo/correos tal como llegarían, con su enlace listo para abrir y los avisos de seguridad.
 
 ## Cómo ejecutarlo
 
@@ -41,7 +41,7 @@ npm run dev
 - **Mi cuenta:** resumen, pedidos con su detalle y enlace al seguimiento, datos editables (nombre, teléfono, tipo y promociones) y seguridad.
 - **Seguridad:** cambio de correo confirmado en las dos direcciones, cambio de contraseña por enlace, cierre de todas las sesiones y verificación en dos pasos (TOTP) que el cliente activa o desactiva. Con la verificación activa, la base solo entrega sus datos y pedidos a una sesión `aal2` (`app.cliente_sesion_valida`).
 - **Recuperar contraseña:** por enlace, con la misma respuesta exista o no la cuenta. Si el cliente tiene MFA, la contraseña nueva también pide el código.
-- **Correos:** salen de `soporte@carsystem.site` por el SMTP de Hostinger, con las plantillas de `supabase/templates/`. Los enlaces llevan a `/cuenta/verificar` y vencen en 1 hora. La clave del buzón nunca va en el repositorio: `config push` la lee de la variable `SMTP_PASS`.
+- **Correos:** salen de `soporte@carsystem.site` por el SMTP de Hostinger, con las plantillas de `supabase/templates/`, que genera `node scripts/plantillas-correo.mjs` (no se editan a mano). Los enlaces llevan a `/cuenta/verificar` y vencen en 1 hora. La clave del buzón nunca va en el repositorio: `config push` la lee de la variable `SMTP_PASS`.
 
 ## Pasarela de pagos Carsystem Pay
 

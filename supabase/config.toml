@@ -38,17 +38,17 @@ pass = "env(SMTP_PASS)"
 admin_email = "soporte@carsystem.site"
 sender_name = "Carsystem Repuestos"
 
-# Plantillas en español: los enlaces llevan a /cuenta/verificar con token_hash.
+# Plantillas en español generadas por scripts/plantillas-correo.mjs: los enlaces llevan a /cuenta/verificar con token_hash.
 [auth.email.template.confirmation]
-subject = "Confirma tu cuenta en Carsystem Repuestos"
+subject = "Confirma tu correo para activar tu cuenta de Carsystem"
 content_path = "./supabase/templates/confirmacion.html"
 
 [auth.email.template.recovery]
-subject = "Crea una contraseña nueva para Carsystem"
+subject = "Crea una contraseña nueva para tu cuenta de Carsystem"
 content_path = "./supabase/templates/recuperacion.html"
 
 [auth.email.template.email_change]
-subject = "Confirma el cambio de correo en Carsystem"
+subject = "Confirma el cambio de correo de tu cuenta de Carsystem"
 content_path = "./supabase/templates/cambio-correo.html"
 
 # Avisos de seguridad: llegan cuando cambia algo importante de la cuenta.

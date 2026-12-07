@@ -1,8 +1,9 @@
 // Supabase Auth simulado para el demo local (npm run demo). Imita lo que usa la app: registro con
 // confirmación por correo, ingreso, recuperación y cambio de contraseña o correo por enlace, y MFA TOTP.
-// Los "correos" no salen del equipo: se listan en /__demo/correos y en la consola.
+// Los "correos" no salen del equipo: se listan en /__demo/correos, con las plantillas reales, y en la consola.
 // Nada de este archivo llega al despliegue.
 import { createHmac, randomBytes, randomUUID } from 'node:crypto'
+import { PLANTILLAS, renderizar } from './plantillas-correo.mjs'
 
 const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'
 
@@ -117,19 +118,31 @@ export function crearAuthDemo({ db, origen, personal }) {
 
   const destino = (redirect) => (redirect && redirect.startsWith(origen) ? redirect.split(/[?#]/)[0] : `${origen}/cuenta/verificar`)
 
-  const ASUNTOS = {
-    email: 'Confirma tu cuenta en Carsystem Repuestos',
-    recovery: 'Crea una contraseña nueva para Carsystem',
-    email_change: 'Confirma tu nuevo correo en Carsystem',
+  // Tipo de enlace → plantilla de supabase/templates.
+  const PLANTILLA_DE = { email: 'confirmacion', recovery: 'recuperacion', email_change: 'cambio_correo' }
+  const htmlCorreos = new Map()
+
+  function guardarCorreo(clave, para, enlace, variables) {
+    const id = randomUUID()
+    const asunto = PLANTILLAS[clave].asunto
+    htmlCorreos.set(id, renderizar(clave, variables))
+    buzon.unshift({ id, para, asunto, enlace, fecha: ahora() })
+    for (const viejo of buzon.splice(30)) htmlCorreos.delete(viejo.id)
+    console.log(`\n📧 Correo simulado para ${para} · ${asunto}${enlace ? `\n   ${enlace}` : ''}\n`)
   }
 
   function enviarCorreo(tipo, para, cuenta, redirect, extra = {}) {
     const hash = randomBytes(24).toString('hex')
     enlaces.set(hash, { tipo, cuentaId: cuenta.id, expira: Date.now() + 3600_000, ...extra })
     const enlace = `${destino(redirect)}?token_hash=${hash}&type=${tipo}`
-    buzon.unshift({ para, asunto: ASUNTOS[tipo], enlace, fecha: ahora() })
-    buzon.length = Math.min(buzon.length, 30)
-    console.log(`\n📧 Correo simulado para ${para} · ${ASUNTOS[tipo]}\n   ${enlace}\n`)
+    guardarCorreo(PLANTILLA_DE[tipo], para, enlace, {
+      Email: tipo === 'email_change' ? cuenta.email : para, NewEmail: extra.nuevo ?? '', RedirectTo: destino(redirect), TokenHash: hash,
+    })
+  }
+
+  /** Avisos de seguridad de Supabase: contraseña, correo y verificación en dos pasos. */
+  const avisar = (clave, cuenta, para = cuenta.email) => {
+    if (!cuenta.interno) guardarCorreo(clave, para, '', { Email: para })
   }
 
   const factorVerificado = (c) => c.factores.some((f) => f.estado === 'verified')
@@ -140,16 +153,22 @@ export function crearAuthDemo({ db, origen, personal }) {
     return p?.sub ? { rol: 'authenticated', uid: p.sub, aal: p.aal } : { rol: 'anon' }
   }
 
+  const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
   const buzonHtml = () => `<!doctype html><meta charset="utf-8"><title>Correos de la demo</title>
 <style>body{font:15px system-ui;margin:2rem;max-width:60rem;color:#1b1e22;background:#f5f3ee}li{background:#fff;border:1px solid #d9d5cb;border-radius:8px;padding:12px;margin:8px 0;list-style:none}a{color:#c2410c;word-break:break-all}small{color:#5d636b}</style>
-<h1>Correos simulados de la demo</h1><p>Recarga para ver los nuevos. Cada enlace sirve una vez y vence en 1 hora.</p>
-<ul>${buzon.map((m) => `<li><b>${m.asunto}</b><br><small>Para ${m.para} · ${m.fecha}</small><br><a href="${m.enlace}">${m.enlace}</a></li>`).join('') || '<li>Sin correos todavía.</li>'}</ul>`
+<h1>Correos simulados de la demo</h1><p>Recarga para ver los nuevos. «Ver correo» lo muestra tal como llegaría. Cada enlace sirve una vez y vence en 1 hora.</p>
+<ul>${buzon.map((m) => `<li><b>${esc(m.asunto)}</b><br><small>Para ${esc(m.para)} · ${m.fecha}</small><br><a href="/__demo/correos/${m.id}">Ver correo</a>${m.enlace ? ` · <a href="${esc(m.enlace)}">${esc(m.enlace)}</a>` : ''}</li>`).join('') || '<li>Sin correos todavía.</li>'}</ul>`
 
   /** Atiende /auth/v1/* y /__demo/*. Devuelve null si la ruta no es de Auth. */
   async function atender(req, url, cuerpo) {
     const ruta = url.pathname
     if (ruta === '/__demo/correos') return { estado: 200, html: buzonHtml() }
     if (ruta === '/__demo/correos.json') return { estado: 200, cuerpo: buzon }
+    const correo = ruta.match(/^\/__demo\/correos\/([0-9a-f-]{36})$/)
+    if (correo) {
+      const html = htmlCorreos.get(correo[1])
+      return html ? { estado: 200, html } : { estado: 404, cuerpo: { msg: 'Correo no encontrado' } }
+    }
     if (!ruta.startsWith('/auth/v1/')) return null
     const d = cuerpo ? JSON.parse(cuerpo) : {}
     const redirect = url.searchParams.get('redirect_to')
@@ -203,6 +222,7 @@ export function crearAuthDemo({ db, origen, personal }) {
       if (!c) return error(403, 'otp_expired', 'Email link is invalid or has expired')
       if (tipo === 'email') c.confirmado ??= ahora()
       if (tipo === 'email_change') {
+        avisar('aviso_correo', c)
         cuentas.delete(c.email)
         c.email = e.nuevo
         c.nuevoCorreo = null
@@ -239,6 +259,7 @@ export function crearAuthDemo({ db, origen, personal }) {
         if (claveDebil(d.password)) return error(422, 'weak_password', 'Password should contain lower, upper and digits')
         if (d.password === yo.clave) return error(422, 'same_password', 'New password should be different from the old password.')
         yo.clave = d.password
+        avisar('aviso_contrasena', yo)
       }
       if (d.email) {
         const nuevo = String(d.email).trim().toLowerCase()
@@ -278,14 +299,18 @@ export function crearAuthDemo({ db, origen, personal }) {
         if (!reto || reto.factor !== f.id || reto.expira < Date.now()) return error(422, 'mfa_challenge_expired', 'Challenge expired')
         if (!totpValido(f.secreto, String(d.code ?? ''))) return error(422, 'mfa_verification_failed', 'Invalid TOTP code entered')
         retos.delete(String(d.challenge_id))
-        f.estado = 'verified'
-        await db.query(`update auth.mfa_factors set status = 'verified' where id = $1`, [f.id])
+        if (f.estado !== 'verified') {
+          f.estado = 'verified'
+          await db.query(`update auth.mfa_factors set status = 'verified' where id = $1`, [f.id])
+          avisar('aviso_mfa_activada', yo)
+        }
         return { estado: 200, cuerpo: sesion(yo, 'aal2') }
       }
       if (req.method === 'DELETE') {
         if (f.estado === 'verified' && actor.aal !== 'aal2') return error(403, 'insufficient_aal', 'AAL2 required')
         yo.factores = yo.factores.filter((x) => x.id !== f.id)
         await db.query('delete from auth.mfa_factors where id = $1', [f.id])
+        if (f.estado === 'verified') avisar('aviso_mfa_desactivada', yo)
         return { estado: 200, cuerpo: { id: f.id } }
       }
     }
