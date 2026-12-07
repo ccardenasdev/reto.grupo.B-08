@@ -12,7 +12,7 @@ export function Login() {
     e.preventDefault()
     setCargando(true)
     setError('')
-    const r = await supabase.auth.signInWithPassword({ email: correo.trim(), password: clave })
+    const r = await supabase.auth.signInWithPassword({ email: correo.trim(), password: clave.normalize('NFC') })
     setCargando(false)
     if (r.error) setError('Correo o contraseña incorrectos.')
   }
