@@ -1,8 +1,8 @@
 // Demo local sin cuentas ni claves: npm run demo
-// Corre las migraciones y funciones reales sobre un Postgres en memoria. Solo el inicio de sesión
-// es simulado y se salta el MFA. Nada de este archivo llega al despliegue: los datos se borran al cerrar.
+// Corre las migraciones y funciones reales sobre un Postgres en memoria. Supabase Auth es simulado
+// (scripts/demo-auth.mjs): los correos se ven en /__demo/correos y el personal entra sin MFA.
+// Nada de este archivo llega al despliegue: los datos se borran al cerrar.
 import { spawn } from 'node:child_process'
-import { randomUUID } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import http from 'node:http'
 import { manejarSeguimiento } from '../supabase/functions/_shared/consultar-seguimiento.ts'
@@ -10,18 +10,19 @@ import { manejarCrearSolicitud } from '../supabase/functions/_shared/crear-solic
 import { manejarMake } from '../supabase/functions/_shared/negocio-make.ts'
 import { manejarPago } from '../supabase/functions/_shared/pagar.ts'
 import { como, crearBase, USUARIOS } from '../tests/db/harness.ts'
+import { crearAuthDemo, leerToken } from './demo-auth.mjs'
 
 const PUERTO_API = 54399
 const PUERTO_WEB = 5173
 const ORIGEN = `http://localhost:${PUERTO_WEB}`
 
-const CUENTAS = {
-  'dueno@demo.local': { id: USUARIOS.dueno, clave: 'demo', aal: 'aal2' },
-  'asesor@demo.local': { id: USUARIOS.asesorA, clave: 'demo', aal: 'aal2' },
-  'asesor2@demo.local': { id: USUARIOS.asesorB, clave: 'demo', aal: 'aal2' },
-  'bodega@demo.local': { id: USUARIOS.bodega, clave: 'demo', aal: 'aal2' },
-  'coordinadora@demo.local': { id: USUARIOS.coordinadora, clave: 'demo', aal: 'aal2' },
-  'gerencia@demo.local': { id: USUARIOS.gerencia, clave: 'demo', aal: 'aal2' },
+const PERSONAL = {
+  'dueno@demo.local': USUARIOS.dueno,
+  'asesor@demo.local': USUARIOS.asesorA,
+  'asesor2@demo.local': USUARIOS.asesorB,
+  'bodega@demo.local': USUARIOS.bodega,
+  'coordinadora@demo.local': USUARIOS.coordinadora,
+  'gerencia@demo.local': USUARIOS.gerencia,
 }
 
 // Variables del servidor (sin prefijo VITE_, nunca llegan al navegador), por ejemplo MAKE_WEBHOOK_URL.
@@ -29,31 +30,8 @@ if (existsSync('.env.local')) process.loadEnvFile('.env.local')
 
 const db = await crearBase()
 
-const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url')
-const usuarioDe = (email, id) => ({
-  id, email, aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {},
-  created_at: '2026-11-08T00:00:00Z', factors: [],
-})
-function sesion(email) {
-  const { id, aal } = CUENTAS[email]
-  const ahora = Math.floor(Date.now() / 1000)
-  const pago = { sub: id, email, role: 'authenticated', aal, amr: [{ method: 'password', timestamp: ahora }], iat: ahora, exp: ahora + 86400 }
-  return {
-    access_token: `${b64({ alg: 'none', typ: 'JWT' })}.${b64(pago)}.ZGVtbw`,
-    token_type: 'bearer', expires_in: 86400, expires_at: ahora + 86400,
-    refresh_token: `demo:${email}`, user: usuarioDe(email, id),
-  }
-}
-
-const leerToken = (t) => {
-  const partes = (t ?? '').split('.')
-  return partes.length === 3 ? JSON.parse(Buffer.from(partes[1], 'base64url').toString()) : null
-}
-
-function actorDe(req) {
-  const p = leerToken((req.headers.authorization ?? '').replace('Bearer ', ''))
-  return p ? { rol: 'authenticated', uid: p.sub, aal: p.aal } : { rol: 'anon' }
-}
+const auth = crearAuthDemo({ db, origen: ORIGEN, personal: PERSONAL })
+const actorDe = (req) => auth.actorDe(req)
 
 const TIPOS = {
   p: 'jsonb', p_id: 'uuid', p_asesor: 'uuid', p_descuento: 'uuid', p_item: 'uuid',
@@ -145,30 +123,14 @@ async function atender(req, res, cuerpo) {
     return enviar(r.status, await r.json())
   }
 
-  if (url.pathname === '/auth/v1/signup') {
-    const d = JSON.parse(cuerpo || '{}')
-    if (!d.email || CUENTAS[d.email]) return enviar(422, { error_code: 'user_already_exists', msg: 'Ya existe' })
-    const id = randomUUID()
-    await db.query('insert into auth.users (id, email) values ($1, $2)', [id, d.email])
-    CUENTAS[d.email] = { id, clave: d.password, aal: 'aal1' }
-    return enviar(200, sesion(d.email))
-  }
-  if (url.pathname === '/auth/v1/token') {
-    const d = JSON.parse(cuerpo || '{}')
-    const tipo = url.searchParams.get('grant_type')
-    const email = tipo === 'refresh_token' ? d.refresh_token?.replace('demo:', '') : d.email
-    const cuenta = CUENTAS[email]
-    if (!cuenta || (tipo === 'password' && d.password !== cuenta.clave)) {
-      return enviar(400, { error_code: 'invalid_credentials', msg: 'Invalid login credentials' })
+  const deAuth = await auth.atender(req, url, cuerpo)
+  if (deAuth) {
+    if (deAuth.html) {
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' })
+      return res.end(deAuth.html)
     }
-    return enviar(200, sesion(email))
+    return enviar(deAuth.estado, deAuth.cuerpo)
   }
-  if (url.pathname === '/auth/v1/user') {
-    const a = actorDe(req)
-    const email = Object.keys(CUENTAS).find((k) => CUENTAS[k].id === a.uid)
-    return email ? enviar(200, usuarioDe(email, a.uid)) : enviar(401, { msg: 'Sin sesión' })
-  }
-  if (url.pathname === '/auth/v1/logout') return enviar(204)
 
   if (url.pathname.startsWith('/rest/v1/rpc/')) {
     const r = await llamarRpc(actorDe(req), url.pathname.split('/').pop(), JSON.parse(cuerpo || '{}'))
@@ -193,7 +155,7 @@ http
   .createServer(async (req, res) => {
     const origen = req.headers.origin ?? ''
     if (/^http:\/\/localhost:\d+$/.test(origen)) res.setHeader('Access-Control-Allow-Origin', origen)
-    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS')
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS')
     res.setHeader('Access-Control-Allow-Headers', req.headers['access-control-request-headers'] ?? '*')
     if (req.method === 'OPTIONS') {
       res.writeHead(204)
@@ -222,5 +184,6 @@ spawn(process.execPath, argumentos, {
 })
 
 console.log(`\nDemo lista en ${ORIGEN}\nPanel: ${ORIGEN}/panel  ·  contraseña del personal: demo`)
-console.log(Object.keys(CUENTAS).join('\n'))
+console.log(Object.keys(PERSONAL).join('\n'))
+console.log(`Correos simulados (confirmación, contraseña, cambio de correo): http://localhost:${PUERTO_API}/__demo/correos`)
 console.log('Pagos en línea: pasarela Carsystem Pay (simulador dentro de la base). Panel → Negocio → Pagos.')

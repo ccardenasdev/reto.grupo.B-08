@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
+import { CampoClave } from '../../components/formulario'
 import { supabase } from '../../lib/supabase'
 
 export function Login() {
@@ -28,10 +29,16 @@ export function Login() {
           <label className="etiqueta" htmlFor="correo">Correo</label>
           <input id="correo" className="campo" type="email" autoComplete="username" required maxLength={120} value={correo} onChange={(e) => setCorreo(e.target.value)} />
         </div>
-        <div>
-          <label className="etiqueta" htmlFor="clave">Contraseña</label>
-          <input id="clave" className="campo" type="password" autoComplete="current-password" required maxLength={128} value={clave} onChange={(e) => setClave(e.target.value)} />
-        </div>
+        <CampoClave
+          id="clave"
+          etiqueta="Contraseña"
+          autoComplete="current-password"
+          required
+          maxLength={128}
+          value={clave}
+          onChange={(e) => setClave(e.target.value)}
+          extra={<Link to="/cuenta?vista=recuperar" className="text-sm font-semibold text-senal underline-offset-2 hover:underline">¿Olvidaste tu contraseña?</Link>}
+        />
         {error && <p role="alert" className="error-campo">{error}</p>}
         <button className="btn-primario w-full" disabled={cargando}>Entrar</button>
       </form>
