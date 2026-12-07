@@ -13,10 +13,6 @@ export function dependenciasDesdeEntorno(): Dependencias {
       return error ? null : (data.user?.id ?? null)
     },
     salt: Deno.env.get('IP_HASH_SALT') ?? '',
-    pasarela: {
-      url: Deno.env.get('PASARELA_URL') ?? '',
-      apiKey: Deno.env.get('PASARELA_API_KEY') ?? '',
-    },
     origenes: (Deno.env.get('ALLOWED_ORIGINS') ?? '').split(',').map((o) => o.trim()).filter(Boolean),
   }
 }

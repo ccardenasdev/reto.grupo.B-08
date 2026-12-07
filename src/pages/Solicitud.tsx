@@ -226,8 +226,8 @@ export default function Solicitud() {
           <label className="flex gap-3">
             <input type="radio" name="metodo_pago" className="mt-1 size-5 shrink-0 accent-senal" checked={metodoPago === 'pago_simulado'} onChange={() => setMetodoPago('pago_simulado')} />
             <span>
-              <strong>Transferencia bancaria (simulación)</strong>
-              <span className="block text-sm text-suave">Al enviar sigues los pasos: eliges tu banco, autorizas y recibes el comprobante. Es una demostración: no se mueve dinero.</span>
+              <strong>Pago en línea: PSE o tarjeta (simulación)</strong>
+              <span className="block text-sm text-suave">Al enviar sigues los pasos con la pasarela Carsystem Pay: eliges el medio y tu banco, autorizas y recibes el comprobante. Es una demostración: no se mueve dinero.</span>
             </span>
           </label>
           {errores.metodo_pago && <p className="error-campo">{errores.metodo_pago}</p>}

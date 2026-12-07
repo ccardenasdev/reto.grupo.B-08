@@ -51,19 +51,28 @@ export async function consultarSeguimiento(codigo: string, ultimos4: string): Pr
   }
 }
 
+export type MetodoPago = 'PSE' | 'TARJETA_CREDITO' | 'TARJETA_DEBITO'
+/** Decisión del simulador del banco: no hay un banco real detrás. */
+export type SimulacionPago = 'APROBADO' | 'RECHAZADO' | 'PENDIENTE' | 'ERROR_TEMPORAL' | 'TIMEOUT'
+
 export type ResultadoPago = {
+  /** APROBADO, RECHAZADO o CANCELADO son finales; PENDIENTE espera la confirmación del banco. */
   estado: string
   id_transaccion: string | null
   codigo_respuesta: string | null
+  mensaje: string | null
+  metodo_pago: MetodoPago | null
   fecha: string | null
   referencia: string
   valor: number
+  /** Veces que se llamó a la pasarela con la misma clave de idempotencia. */
+  intentos: number
 }
 
-/** Cobra el pedido a través de la pasarela Carsystem Pay. `null` si no se pudo procesar. */
-export async function pagar(codigo: string, aprobar: boolean): Promise<ResultadoPago | null> {
+/** Cobra el pedido con la pasarela Carsystem Pay. `null` si no se pudo procesar. */
+export async function pagar(codigo: string, metodo_pago: MetodoPago, simulacion: SimulacionPago): Promise<ResultadoPago | null> {
   try {
-    const res = await llamar('pagar', { codigo, aprobar })
+    const res = await llamar('pagar', { codigo, metodo_pago, simulacion })
     return res.ok ? await res.json() : null
   } catch {
     return null

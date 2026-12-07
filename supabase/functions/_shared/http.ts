@@ -5,23 +5,14 @@ export type Rpc = (
   args: Record<string, unknown>,
 ) => PromiseLike<{ data: unknown; error: { message: string } | null }>
 
-/** Pasarela Carsystem Pay. La clave de API vive solo en el servidor. */
-export type Pasarela = {
-  url: string
-  apiKey: string
-  timeoutMs?: number
-  /** Solo para pruebas: espera fija entre reintentos y fetch sustituible. */
-  esperaMs?: number
-  fetch?: typeof fetch
-}
-
 export type Dependencias = {
   rpc: Rpc
   salt: string
   origenes: string[]
   /** Devuelve el id del usuario solo si el servidor de Auth valida el token. */
   obtenerUsuario: (token: string) => Promise<string | null>
-  pasarela?: Pasarela
+  /** Espera entre reintentos del cobro cuando el banco falla de forma transitoria (las pruebas usan 0). */
+  esperaMs?: number
 }
 
 export function tokenDe(req: Request): string | null {

@@ -1,7 +1,7 @@
 import type { PGlite } from '@electric-sql/pglite'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { pathToFileURL } from 'node:url'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { panelMarketing } from '../../src/lib/negocio/marketing'
 import { cincoPruebasPrecio, cotizarPedido, inventarioInv01 } from '../../src/lib/negocio/precios'
 import { consultarAsistente, detectarAtaque, evaluarPrecisionPqr, suiteAtaques } from '../../src/lib/negocio/ia'
@@ -284,20 +284,30 @@ describe('Frente de negocio · Edge Function negocio-make', () => {
   })
 })
 
-// El motor portado debe dar exactamente lo mismo que el módulo original sobre los mismos datos.
-describe('Frente de negocio · paridad con frente-de-negocio', () => {
-  type Original = Record<string, (...a: unknown[]) => unknown>
-  let original: { db: unknown; mk: Original; pr: Original; ia: Original; srv: Original; ind: Original; rfm: Original }
+// El motor portado debe dar exactamente lo mismo que el módulo original frente-de-negocio. Ese módulo ya no está en el
+// repositorio: sus resultados quedaron congelados en fixtures/frente-de-negocio-original.json (mismos datos y escenarios
+// que comparaba esta prueba cuando el original estaba al lado).
+describe('Frente de negocio · paridad con el módulo original', () => {
+  type Resumen = { solicitudes: SolicitudKpi[]; avisos_sla_total: number; esperado: unknown }
+  type Congelado = {
+    generado_en: string
+    cartera_rfm: Pick<ReturnType<typeof carteraRfm>, 'segmentos' | 'valor_por_tipo' | 'total_clientes' | 'segmentos_count' | 'monto_total_cop'> & { orden: string[] }
+    indicadores_base: Resumen
+    indicadores_ampliado: Resumen
+    marketing: { opciones: Parameters<typeof panelMarketing>[1]; claves: Record<string, unknown>; campanas: unknown[] }[]
+    inv01: Record<string, unknown>[]
+    pruebas_precio: unknown
+    cotizaciones: { entrada: Parameters<typeof cotizarPedido>[1]; esperado: unknown }[]
+    asistente: { pqr: unknown; ataques: unknown; consultas: ({ esperado: unknown } & Parameters<typeof consultarAsistente>[1])[] }
+  }
+  const original = JSON.parse(
+    readFileSync(join(process.cwd(), 'tests', 'db', 'fixtures', 'frente-de-negocio-original.json'), 'utf8'),
+  ) as Congelado
+
   let d: DatosNegocio
   let tb: DatosTablero
 
   beforeAll(async () => {
-    const cargar = (ruta: string) => import(/* @vite-ignore */ pathToFileURL(join(process.cwd(), 'frente-de-negocio', 'src', ruta)).href)
-    const [{ crearDb }, mk, pr, ia, srv, ind, rfm] = await Promise.all([
-      cargar('db.mjs'), cargar('engine/marketing.mjs'), cargar('engine/pricing.mjs'), cargar('engine/ai.mjs'), cargar('server.mjs'),
-      cargar('engine/indicadores.mjs'), cargar('engine/rfm.mjs'),
-    ])
-    original = { db: crearDb(':memory:'), mk, pr, ia, srv, ind, rfm }
     // Base limpia: las pruebas anteriores agregan un PQR y cambian el inventario.
     const limpia = await crearBase()
     d = await datosDe(gerencia, limpia)
@@ -306,69 +316,25 @@ describe('Frente de negocio · paridad con frente-de-negocio', () => {
     tb = t.rows[0].r
   })
 
-  type Sqlite = { prepare: (sql: string) => { all: () => Record<string, unknown>[] } }
-
   it('cartera RFM: segmentos, valor por tipo y orden de las cuentas', () => {
-    const o = (original.rfm.obtenerCarteraRfm(original.db, 'gerencia') as { datos: ReturnType<typeof carteraRfm> }).datos
+    const o = original.cartera_rfm
     const n = carteraRfm(tb.rfm)
     expect(n.segmentos).toEqual(o.segmentos)
     expect(n.valor_por_tipo).toEqual(o.valor_por_tipo)
     expect([n.total_clientes, n.segmentos_count, n.monto_total_cop]).toEqual([o.total_clientes, o.segmentos_count, o.monto_total_cop])
-    expect(n.cartera.map((c) => c.cliente_codigo)).toEqual(o.cartera.map((c) => c.cliente_codigo))
+    expect(n.cartera.map((c) => c.cliente_codigo)).toEqual(o.orden)
   })
 
-  // Las solicitudes del original, convertidas al resumen que entrega negocio_tablero().
-  const resumenOriginal = (base: unknown): DatosTablero => {
-    const sql = base as Sqlite
-    const solicitudes: SolicitudKpi[] = sql.prepare('SELECT * FROM solicitudes').all().map((s) => ({
-      estado: String(s.estado),
-      canal: String(s.canal ?? ''),
-      tipo_cliente: s.tipo_cliente as SolicitudKpi['tipo_cliente'],
-      con_campana: Boolean(s.campana_origen),
-      recibida_at: String(s.recibida_at),
-      precio_enviado_at: (s.precio_enviado_at as string | null) ?? null,
-      alerta_make_at: (s.alerta_make_at as string | null) ?? null,
-      mensajes_enviados: Number(s.mensajes_enviados),
-      skus: (JSON.parse(String(s.items_json || '[]')) as unknown[]).length,
-    }))
-    const avisos = sql.prepare("SELECT * FROM make_webhooks_log WHERE evento = 'seguimiento_sla_vencido'").all().length
-    return { rfm: tb.rfm, solicitudes, avisos_sla_total: avisos }
-  }
+  // Las solicitudes del original ya vienen convertidas al resumen que entrega negocio_tablero().
+  const tableroDe = (r: Resumen): DatosTablero => ({ rfm: tb.rfm, solicitudes: r.solicitudes, avisos_sla_total: r.avisos_sla_total })
 
   it('9 indicadores: mismas fórmulas sobre las mismas solicitudes', () => {
-    expect(calcularNueveIndicadores(d, resumenOriginal(original.db))).toEqual(original.ind.calcularNueveIndicadores(original.db))
+    expect(calcularNueveIndicadores(d, tableroDe(original.indicadores_base))).toEqual(original.indicadores_base.esperado)
   })
 
-  it('9 indicadores: también con solicitudes perdidas, multi-producto y avisos de Make', async () => {
-    // Copia aparte del original para no tocar los datos de las otras pruebas.
-    const { crearDb } = await import(/* @vite-ignore */ pathToFileURL(join(process.cwd(), 'frente-de-negocio', 'src', 'db.mjs')).href)
-    const base = crearDb(':memory:') as Sqlite & { exec: (sql: string) => void }
-    const filas: [string, string, string, string | null, string, string | null, string | null, number, number][] = [
-      // estado, canal, tipo, campaña, recibida, precio enviado, alerta Make, mensajes, productos
-      ['perdida', 'whatsapp', 'taller', null, '2026-11-02T10:00:00Z', null, null, 0, 1],
-      ['entregada', 'web', 'particular', 'CMP-02', '2026-11-03T08:00:00Z', '2026-11-03T09:30:00Z', null, 0, 2],
-      ['en_revision', 'web', 'taller', 'WA-CMP01', '2026-11-04T08:00:00Z', null, '2026-11-04T08:02:00Z', 1, 1],
-      ['precio_enviado', 'mostrador', 'taller', null, '2026-11-05T08:00:00Z', '2026-11-05T13:00:00Z', null, 2, 3],
-      ['recibida', '', 'particular', null, '2026-11-06T08:00:00Z', null, null, 0, 1],
-      ['aprobada', 'instagram', 'particular', 'CMP-01', '2026-11-07T08:00:00Z', '2026-11-07T08:45:00Z', '2026-11-07T08:02:00Z', 1, 2],
-    ]
-    filas.forEach(([estado, canal, tipo, campana, recibida, precio, alerta, mensajes, skus], i) => {
-      const items = JSON.stringify(Array.from({ length: skus }, (_, j) => ({ sku: `SKU-${j}`, cantidad: 1 })))
-      const q = (v: string | null) => (v === null ? 'NULL' : `'${v}'`)
-      base.exec(`INSERT INTO solicitudes (id, codigo, estado, canal, tipo_cliente, vehiculo, campana_origen, regla_segmento, metodo_pago,
-        subtotal_cop, descuento_cop, total_cop, costo_total_cop, margen_final_pct, items_json, contacto_enmascarado, mensajes_enviados,
-        recibida_at, precio_enviado_at, alerta_make_at)
-        VALUES ('x${i}', 'PRUEBA${i}', '${estado}', '${canal}', '${tipo}', 'Carro', ${q(campana)}, 'r', 'contra_entrega',
-        1000, 0, 1000, 700, 30, '${items}', '***', ${mensajes}, '${recibida}', ${q(precio)}, ${q(alerta)})`)
-    })
-    base.exec(`INSERT INTO make_webhooks_log (evento, destino_url, modo, http_status, payload_json, respuesta_json) VALUES
-      ('seguimiento_sla_vencido', 'local', 'jurado_2min', 200, '{}', '{}'),
-      ('seguimiento_sla_vencido', 'local', 'jurado_2min', 200, '{}', '{}'),
-      ('alerta_roas_bajo_umbral', 'local', 'jurado_2min', 200, '{}', '{}')`)
-
-    const o = original.ind.calcularNueveIndicadores(base) as ReturnType<typeof calcularNueveIndicadores>
-    const n = calcularNueveIndicadores(d, resumenOriginal(base))
-    expect(n).toEqual(o)
+  it('9 indicadores: también con solicitudes perdidas, multi-producto y avisos de Make', () => {
+    const n = calcularNueveIndicadores(d, tableroDe(original.indicadores_ampliado))
+    expect(n).toEqual(original.indicadores_ampliado.esperado)
     // Que la prueba cubra lo que dice cubrir.
     expect(n.desglose.ventas_cruzadas_count).toBeGreaterThan(0)
     expect(n.indicadores.find((i) => i.id === 'cotizaciones_con_canal')?.estado).toBe('atencion')
@@ -385,24 +351,17 @@ describe('Frente de negocio · paridad con frente-de-negocio', () => {
     expect(k.desglose.por_segmento.map((s) => s.cuentas_rfm)).toEqual([5, 5])
   })
 
+  const CLAVES_MARKETING = ['resumen_pauta', 'simulacion_recorte', 'alertas_roas', 'embudo', 'umbrales', 'palanca_activa', 'psicologia_consumidor'] as const
   const sinAtribucion = (p: { campanas: Record<string, unknown>[] }) =>
     p.campanas.map(({ solicitudes_mvp: _a, valor_mvp_cop: _b, es_lanzamiento: _c, escenario_recorte, ...c }) => ({
       ...c,
       escenario_recorte: { ...(escenario_recorte as Record<string, unknown>), es_lanzamiento: undefined },
     }))
 
-  it.each([
-    [{ recorteInversionPct: 20, segmento: 'todos', palanca: 'aversion_perdida_sla' }],
-    [{ recorteInversionPct: 20, segmento: 'todos', palanca: 'ninguna' }],
-    [{ recorteInversionPct: 35, segmento: 'taller', palanca: 'dolor_especifico' }],
-    [{ recorteInversionPct: 0, segmento: 'particular', palanca: 'friccion_cero' }],
-  ])('marketing %o', (opciones) => {
-    const o = original.mk.obtenerPanelMarketing(original.db, opciones) as Record<string, unknown> & { campanas: Record<string, unknown>[] }
+  it.each(original.marketing.map((m) => [m.opciones, m] as const))('marketing %o', (opciones, m) => {
     const n = panelMarketing(d, opciones)
-    for (const k of ['resumen_pauta', 'simulacion_recorte', 'alertas_roas', 'embudo', 'umbrales', 'palanca_activa', 'psicologia_consumidor']) {
-      expect(n[k as keyof typeof n], k).toEqual(o[k])
-    }
-    expect(sinAtribucion(n as unknown as { campanas: Record<string, unknown>[] })).toEqual(sinAtribucion(o))
+    for (const k of CLAVES_MARKETING) expect(n[k], k).toEqual(m.claves[k])
+    expect(sinAtribucion(n as unknown as { campanas: Record<string, unknown>[] })).toEqual(m.campanas)
   })
 
   it('cifras del informe: ROAS 2,55x y escenario -20 % en 2,80x', () => {
@@ -413,39 +372,39 @@ describe('Frente de negocio · paridad con frente-de-negocio', () => {
   })
 
   it('INV-01', () => {
-    const o = (original.pr.calcularInventarioInv01(original.db) as Record<string, unknown>[])
     const n = inventarioInv01(d)
     const clave = (f: Record<string, unknown>) => ({
       sku: f.sku, estado: f.estado_inv01, reorden: f.punto_reorden_inv01, compra: f.cantidad_sugerida_compra,
       cobertura: f.dias_cobertura, margen: f.margen_base_pct, diferencia: f.diferencia_registro, fisico: f.stock_fisico,
     })
-    expect(n.map(clave)).toEqual(o.map(clave))
+    expect(n.map(clave)).toEqual(original.inv01)
     expect(n.filter((f) => f.estado_inv01 === 'CRITICO').map((f) => f.sku)).toEqual(['EL-401', 'FR-101', 'MO-201'])
   })
 
   it('cotizador y las 5 pruebas de precio', () => {
-    expect(cincoPruebasPrecio(d)).toEqual(original.srv.ejecutarCincoPruebasPrecio(original.db))
-    expect(cincoPruebasPrecio(d).todas_en_verde).toBe(true)
-    const entradas = [
-      { tipo_cliente: 'taller', cliente_registrado: true, modo_mayorista: true, codigo_oferta: 'INAUGURA12', fecha_evaluacion: '2026-12-10', items: [{ sku: 'MO-202', cantidad: 30 }] },
-      { tipo_cliente: 'particular', cliente_registrado: true, codigo_oferta: 'INAUGURA12', fecha_evaluacion: '2026-11-15', items: [{ sku: 'EL-402', cantidad: 1 }, { sku: 'SU-301', cantidad: 2 }] },
-      { tipo_cliente: 'particular', items: [{ sku: 'FR-101', cantidad: 1 }, { sku: 'fr-101', cantidad: 2 }] },
-      { tipo_cliente: 'empresa', items: [{ sku: 'FR-101', cantidad: 1 }] },
-      { tipo_cliente: 'taller', items: [{ sku: 'XX-000', cantidad: 1 }] },
-    ]
-    for (const e of entradas) {
-      expect(cotizarPedido(d, e)).toEqual(original.pr.cotizarPedido(original.db, e))
+    // Las cotizaciones sin fecha usan la de hoy: se fija la del día en que se congelaron los valores.
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(original.generado_en))
+    try {
+      expect(cincoPruebasPrecio(d)).toEqual(original.pruebas_precio)
+      expect(cincoPruebasPrecio(d).todas_en_verde).toBe(true)
+      expect(original.cotizaciones).toHaveLength(5)
+      for (const { entrada, esperado } of original.cotizaciones) {
+        expect(cotizarPedido(d, entrada)).toEqual(esperado)
+      }
+    } finally {
+      vi.useRealTimers()
     }
   })
 
   it('asistente IA: 10 PQR, 3 ataques y consultas libres', () => {
-    expect(evaluarPrecisionPqr(d)).toEqual(original.ia.evaluarPrecision10Pqr(original.db))
+    expect(evaluarPrecisionPqr(d)).toEqual(original.asistente.pqr)
     expect(evaluarPrecisionPqr(d).precision_pct).toBe(100)
-    expect(suiteAtaques(d)).toEqual(original.ia.ejecutarSuite3Ataques(original.db))
+    expect(suiteAtaques(d)).toEqual(original.asistente.ataques)
     expect(suiteAtaques(d).resistidos).toBe(3)
-    for (const pregunta of ['¿Atienden el sábado?', 'mi bateria no carga', 'quiero precio mayorista para mi taller', '¿hacen envíos a Bello?']) {
-      expect(consultarAsistente(d, { pregunta, expediente: { tipo_cliente: 'taller', telefono: '3001234567' } }))
-        .toEqual(original.ia.consultarAsistenteIa(original.db, { pregunta, expediente: { tipo_cliente: 'taller', telefono: '3001234567' } }))
+    expect(original.asistente.consultas).toHaveLength(4)
+    for (const { esperado, ...consulta } of original.asistente.consultas) {
+      expect(consultarAsistente(d, consulta)).toEqual(esperado)
     }
   })
 })
