@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { simularPago } from '../lib/api'
+import { pagar } from '../lib/api'
 import { cop, fecha } from '../lib/formato'
 
 const BANCOS = ['Banco Demo Uno', 'Banco Demo Dos', 'Cooperativa Demo', 'Billetera Demo']
@@ -25,6 +25,7 @@ export function PagoSimulado({ codigo, total }: { codigo: string; total: number 
   const [banco, setBanco] = useState('')
   const [resultado, setResultado] = useState<Resultado | null>(null)
   const [hora, setHora] = useState('')
+  const [transaccion, setTransaccion] = useState('')
   const [enviando, setEnviando] = useState(false)
 
   useEffect(() => {
@@ -35,10 +36,12 @@ export function PagoSimulado({ codigo, total }: { codigo: string; total: number 
 
   const resolver = async (aprobar: boolean) => {
     setEnviando(true)
-    const ok = await simularPago(codigo, aprobar)
+    // El resultado lo decide la pasarela, no este navegador.
+    const r = await pagar(codigo, aprobar)
     setEnviando(false)
-    setHora(new Date().toISOString())
-    setResultado(!ok ? 'error' : aprobar ? 'aprobado' : 'rechazado')
+    setHora(r?.fecha ?? new Date().toISOString())
+    setTransaccion(r?.id_transaccion ?? '')
+    setResultado(r?.estado === 'APROBADO' ? 'aprobado' : r?.estado === 'RECHAZADO' || r?.estado === 'CANCELADO' ? 'rechazado' : 'error')
     setPaso('resultado')
   }
 
@@ -128,9 +131,10 @@ export function PagoSimulado({ codigo, total }: { codigo: string; total: number 
                 <Dato t="Banco" v={banco} />
                 <Dato t="Valor" v={cop(total)} />
                 <Dato t="Fecha" v={fecha(hora)} />
+                {transaccion && <Dato t="Transacción Carsystem Pay" v={transaccion} />}
               </dl>
             )}
-            <p className="mt-2 text-center text-xs text-suave">Comprobante de simulación, sin validez. No se realizó ningún cobro.</p>
+            <p className="mt-2 text-center text-xs text-suave">Procesado por la pasarela Carsystem Pay en modo simulador. Comprobante sin validez: no se realizó ningún cobro.</p>
           </div>
         )}
       </div>

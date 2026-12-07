@@ -39,6 +39,7 @@ export default function Detalle({ rol }: { rol: Rol }) {
   const [wa, setWa] = useState<DatosWhatsapp | null>(null)
   const [pago, setPago] = useState<{
     metodo_pago: string | null; estado_pago: string; descuento_auto_pct: number; descuento_auto_tipo: string | null
+    pago_id_transaccion?: string | null
   } | null>(null)
 
   const cargar = useCallback(async () => {
@@ -124,9 +125,10 @@ export default function Detalle({ rol }: { rol: Rol }) {
           <p>Precio enviado: {fecha(s.precio_enviado_at)}</p>
           {pago?.metodo_pago && (
             <p className="mt-1 font-semibold">
-              Pago: {pago.metodo_pago === 'contra_entrega' ? 'Contra entrega' : `Simulado (${pago.estado_pago.replace('_simulado', '')})`}
+              Pago: {pago.metodo_pago === 'contra_entrega' ? 'Contra entrega' : `Carsystem Pay (${pago.estado_pago.replace('_simulado', '')})`}
             </p>
           )}
+          {pago?.pago_id_transaccion && <p className="text-sm text-suave break-all">Transacción: {pago.pago_id_transaccion}</p>}
           {pago?.descuento_auto_tipo && <p>Descuento automático: {pago.descuento_auto_tipo} {pago.descuento_auto_pct} %</p>}
         </div>
       </section>

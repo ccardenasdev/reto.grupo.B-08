@@ -3,10 +3,12 @@
 // es simulado y se salta el MFA. Nada de este archivo llega al despliegue: los datos se borran al cerrar.
 import { spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
+import { existsSync } from 'node:fs'
 import http from 'node:http'
 import { manejarSeguimiento } from '../supabase/functions/_shared/consultar-seguimiento.ts'
 import { manejarCrearSolicitud } from '../supabase/functions/_shared/crear-solicitud.ts'
-import { manejarSimularPago } from '../supabase/functions/_shared/simular-pago.ts'
+import { manejarMake } from '../supabase/functions/_shared/negocio-make.ts'
+import { manejarPago } from '../supabase/functions/_shared/pagar.ts'
 import { como, crearBase, USUARIOS } from '../tests/db/harness.ts'
 
 const PUERTO_API = 54399
@@ -21,6 +23,11 @@ const CUENTAS = {
   'coordinadora@demo.local': { id: USUARIOS.coordinadora, clave: 'demo', aal: 'aal2' },
   'gerencia@demo.local': { id: USUARIOS.gerencia, clave: 'demo', aal: 'aal2' },
 }
+
+// La pasarela Carsystem Pay corre aparte (npm start en su carpeta). Su clave de API va en .env.local
+// sin prefijo VITE_, así que nunca llega al navegador.
+if (existsSync('.env.local')) process.loadEnvFile('.env.local')
+const PASARELA = { url: process.env.PASARELA_URL || 'http://localhost:3000', apiKey: process.env.PASARELA_API_KEY ?? '' }
 
 const db = await crearBase()
 
@@ -55,13 +62,22 @@ const TIPOS = {
   p_estado: 'public.estado_solicitud', p_canal: 'public.canal_solicitud', p_tipo: 'public.tipo_movimiento',
   p_motivo: 'text', p_sku: 'text', p_porcentaje: 'numeric', p_cantidad: 'integer',
   p_aprobar: 'boolean', p_disponible: 'boolean', p_activo: 'boolean',
+  p_version: 'text', p_dataset: 'text', p_filas: 'jsonb', p_excluidas: 'text[]', p_accion: 'text',
+  p_roas_simulado: 'numeric', p_eventos: 'jsonb',
 }
+
+// Un arreglo JSON se pasa a text[] como literal de Postgres: {"a","b"}.
+const literalArreglo = (a) => `{${a.map((x) => `"${String(x).replace(/["\\]/g, '\\$&')}"`).join(',')}}`
 
 async function llamarRpc(actor, nombre, args) {
   if (!/^[a-z_]+$/.test(nombre) || Object.keys(args).some((k) => !TIPOS[k])) return { error: 'datos_invalidos', rows: [] }
   const claves = Object.keys(args)
   const lista = claves.map((k, i) => `${k} => $${i + 1}::${TIPOS[k]}`).join(', ')
-  const valores = claves.map((k) => (typeof args[k] === 'object' && args[k] !== null ? JSON.stringify(args[k]) : args[k]))
+  const valores = claves.map((k) => {
+    const v = args[k]
+    if (TIPOS[k] === 'text[]' && Array.isArray(v)) return literalArreglo(v)
+    return typeof v === 'object' && v !== null ? JSON.stringify(v) : v
+  })
   return como(db, actor, `select public.${nombre}(${lista}) as r`, valores)
 }
 
@@ -69,11 +85,13 @@ const FIRMAS = {
   consumir_limite: 'select public.consumir_limite($1, $2, $3) as r',
   crear_solicitud_publica: 'select public.crear_solicitud_publica($1::jsonb, $2::uuid) as r',
   consultar_seguimiento: 'select public.consultar_seguimiento($1, $2, $3) as r',
-  simular_pago: 'select public.simular_pago($1, $2) as r',
+  pasarela_preparar_pago: 'select public.pasarela_preparar_pago($1) as r',
+  pasarela_registrar_pago: 'select public.pasarela_registrar_pago($1, $2, $3::uuid, $4) as r',
 }
 const deps = {
   salt: 'solo-demo-local',
   origenes: [ORIGEN],
+  pasarela: PASARELA,
   obtenerUsuario: async (t) => leerToken(t)?.sub ?? null,
   rpc: async (nombre, args) => {
     const valores = Object.values(args).map((v) => (typeof v === 'object' && v !== null ? JSON.stringify(v) : v))
@@ -82,10 +100,23 @@ const deps = {
   },
 }
 
+// Make: sin MAKE_WEBHOOK_URL en .env.local los avisos van al receptor local, como en producción sin la URL.
+const comoResultado = (r) => (r.error ? { data: null, error: { message: r.error } } : { data: r.rows[0].r, error: null })
+const depsMake = {
+  rpcComoUsuario: async (token, nombre, args) => {
+    const p = leerToken(token)
+    return comoResultado(await llamarRpc(p ? { rol: 'authenticated', uid: p.sub, aal: p.aal } : { rol: 'anon' }, nombre, args))
+  },
+  rpcServicio: async (nombre, args) => comoResultado(await llamarRpc({ rol: 'service_role' }, nombre, args)),
+  origenes: [ORIGEN],
+  webhookUrl: process.env.MAKE_WEBHOOK_URL ?? '',
+}
+
 const MANEJADORES = {
-  'crear-solicitud': manejarCrearSolicitud,
-  'consultar-seguimiento': manejarSeguimiento,
-  'simular-pago': manejarSimularPago,
+  'crear-solicitud': (p) => manejarCrearSolicitud(p, deps),
+  'consultar-seguimiento': (p) => manejarSeguimiento(p, deps),
+  pagar: (p) => manejarPago(p, deps),
+  'negocio-make': (p) => manejarMake(p, depsMake),
 }
 
 const leer = (req) =>
@@ -113,7 +144,7 @@ async function atender(req, res, cuerpo) {
       },
       body: cuerpo,
     })
-    const r = await manejador(peticion, deps)
+    const r = await manejador(peticion)
     return enviar(r.status, await r.json())
   }
 
@@ -195,3 +226,8 @@ spawn(process.execPath, argumentos, {
 
 console.log(`\nDemo lista en ${ORIGEN}\nPanel: ${ORIGEN}/panel  ·  contraseña del personal: demo`)
 console.log(Object.keys(CUENTAS).join('\n'))
+console.log(
+  PASARELA.apiKey
+    ? `Pagos en línea: pasarela Carsystem Pay en ${PASARELA.url}`
+    : 'Aviso: falta PASARELA_API_KEY en .env.local; el pago en línea no funcionará.',
+)
