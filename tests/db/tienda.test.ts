@@ -14,50 +14,9 @@ let secuencia = 0
 const FIRMAS: Record<string, string> = {
   consumir_limite: 'select public.consumir_limite($1, $2, $3) as r',
   crear_solicitud_publica: 'select public.crear_solicitud_publica($1::jsonb, $2::uuid) as r',
-  pasarela_preparar_pago: 'select public.pasarela_preparar_pago($1) as r',
-  pasarela_registrar_pago: 'select public.pasarela_registrar_pago($1, $2, $3::uuid, $4) as r',
+  pasarela_pagar_pedido: 'select public.pasarela_pagar_pedido($1, $2, $3) as r',
 }
 
-// Pasarela falsa con el contrato de Carsystem Pay: idempotencia por clave, referencia única y fallos programables.
-type Cobro = { clave: string; cuerpo: Record<string, unknown>; respuesta: Record<string, unknown> }
-const pasarelaFalsa = {
-  cobros: new Map<string, Cobro>(),
-  llamadas: [] as { metodo: string; ruta: string; clave: string | null; apiKey: string | null; cuerpo: Record<string, unknown> | null }[],
-  fallos: [] as number[],
-  reiniciar() {
-    this.llamadas = []
-    this.fallos = []
-  },
-}
-const responder = (estado: number, cuerpo: unknown) =>
-  new Response(JSON.stringify(cuerpo), { status: estado, headers: { 'content-type': 'application/json' } })
-const fetchFalso: typeof fetch = async (url, init) => {
-  const ruta = new URL(String(url)).pathname
-  const h = new Headers(init?.headers)
-  const cuerpo = init?.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : null
-  pasarelaFalsa.llamadas.push({ metodo: init?.method ?? 'GET', ruta, clave: h.get('idempotency-key'), apiKey: h.get('x-api-key'), cuerpo })
-  if (h.get('x-api-key') !== 'clave-prueba') return responder(401, { ok: false })
-  const fallo = pasarelaFalsa.fallos.shift()
-  if (fallo === 0) throw new TypeError('fetch failed')
-  if (fallo) return responder(fallo, { ok: false, error: { code: 'TEMPORAL', retryable: true } })
-
-  if (init?.method === 'POST' && ruta === '/api/payments' && cuerpo) {
-    const ref = String(cuerpo.referencia_pago)
-    const previo = pasarelaFalsa.cobros.get(ref)
-    if (previo && previo.clave !== h.get('idempotency-key')) return responder(409, { ok: false, error: { code: 'REFERENCIA_DUPLICADA' } })
-    if (previo && JSON.stringify(previo.cuerpo) !== JSON.stringify(cuerpo)) return responder(409, { ok: false, error: { code: 'IDEMPOTENCY_KEY_CONFLICT' } })
-    if (previo) return responder(201, { ok: true, data: previo.respuesta })
-    const respuesta = {
-      id_transaccion: crypto.randomUUID(), referencia_pago: ref, estado: cuerpo.simulacion, valor: cuerpo.valor,
-      codigo_respuesta: cuerpo.simulacion === 'APROBADO' ? 'SIM_00' : 'SIM_51', fecha: '2026-12-06T16:00:00Z',
-    }
-    pasarelaFalsa.cobros.set(ref, { clave: h.get('idempotency-key') ?? '', cuerpo, respuesta })
-    return responder(201, { ok: true, data: respuesta })
-  }
-  const m = /^\/api\/payments\/reference\/(.+)$/.exec(ruta)
-  const cobro = m && pasarelaFalsa.cobros.get(decodeURIComponent(m[1]))
-  return cobro ? responder(200, { ok: true, data: cobro.respuesta }) : responder(404, { ok: false })
-}
 const rpc: Rpc = async (nombre, args) => {
   const valores = Object.values(args).map((v) => (typeof v === 'object' && v !== null ? JSON.stringify(v) : v))
   const r = await como<{ r: unknown }>(db, servicio, FIRMAS[nombre], valores)
@@ -67,7 +26,7 @@ const rpc: Rpc = async (nombre, args) => {
 const deps: Dependencias = {
   rpc, salt: 'sal', origenes: [],
   obtenerUsuario: async (t) => (t.startsWith('falso') ? null : t),
-  pasarela: { url: 'http://pasarela.test', apiKey: 'clave-prueba', fetch: fetchFalso, esperaMs: 0 },
+  esperaMs: 0,
 }
 
 const peticion = (cuerpo: unknown, token?: string) =>
@@ -226,13 +185,25 @@ describe('Cuentas de clientes', () => {
 })
 
 describe('Pago', () => {
-  const simular = (codigo: unknown, aprobar: unknown, d: Dependencias = deps) => manejarPago(peticion({ codigo, aprobar }), d)
+  const pagar = (codigo: unknown, simulacion: unknown, extra: Record<string, unknown> = {}, d: Dependencias = deps) =>
+    manejarPago(peticion({ codigo, simulacion, ...extra }), d)
   const pago = async (codigo: string) =>
     (await como<{ e: string }>(db, servicio, 'select estado_pago as e from public.solicitudes where codigo = $1', [codigo])).rows[0].e
   const fila = async (codigo: string) =>
     (await como<{ total_cop: string; pago_id_transaccion: string | null; pago_idempotency_key: string | null }>(
       db, servicio, 'select total_cop, pago_id_transaccion, pago_idempotency_key from public.solicitudes where codigo = $1', [codigo],
     )).rows[0]
+  const cobros = async (codigo: string) =>
+    (await como<{ estado_pago: string; valor: string; metodo_pago: string; nombre: string; correo: string; intentos: number; historial: string[] }>(
+      db, servicio,
+      `select p.estado_pago, p.valor, p.metodo_pago, c.nombre, c.correo, i.intentos,
+              (select array_agg(h.estado_nuevo order by h.id_evento) from public.pasarela_historial h where h.id_transaccion = t.id_transaccion) as historial
+         from public.pasarela_pagos p
+         join public.pasarela_clientes c on c.id_cliente = p.id_cliente
+         join public.pasarela_transacciones t on t.id_pago = p.id_pago
+         left join public.pasarela_idempotencia i on i.id_transaccion = t.id_transaccion
+        where p.referencia_pago = $1`, [codigo],
+    )).rows
 
   it('exige método de pago', async () => {
     const res = await manejarCrearSolicitud(peticion({ ...solicitudBase({ metodo_pago: undefined }), sitio_web: '' }), deps)
@@ -244,89 +215,134 @@ describe('Pago', () => {
   it('contra entrega queda para cobrar al entregar y no pasa por la pasarela', async () => {
     const c = await comprar({ metodo_pago: 'contra_entrega' })
     expect(await pago(c.codigo)).toBe('al_entregar')
-    expect((await simular(c.codigo, true)).status).toBe(400)
+    expect((await pagar(c.codigo, 'APROBADO')).status).toBe(400)
     expect(await pago(c.codigo)).toBe('al_entregar')
+    expect(await cobros(c.codigo)).toHaveLength(0)
   })
 
-  it('la pasarela confirma el pago una sola vez y queda la transacción', async () => {
-    pasarelaFalsa.reiniciar()
+  it('la pasarela aprueba el pago una sola vez y el pedido queda enlazado a la transacción', async () => {
     const c = await comprar({ metodo_pago: 'pago_simulado' })
     expect(await pago(c.codigo)).toBe('pendiente')
-    const res = await simular(c.codigo, true)
+    const res = await pagar(c.codigo, 'APROBADO')
     expect(res.status).toBe(200)
     const cuerpo = await res.json()
-    expect(cuerpo.estado).toBe('APROBADO')
+    expect(cuerpo).toMatchObject({ estado: 'APROBADO', codigo_respuesta: 'SIM_00', metodo_pago: 'PSE', referencia: c.codigo, intentos: 1 })
     expect(await pago(c.codigo)).toBe('aprobado_simulado')
     expect((await fila(c.codigo)).pago_id_transaccion).toBe(cuerpo.id_transaccion)
-    expect((await simular(c.codigo, false)).status).toBe(400)
+    expect((await pagar(c.codigo, 'RECHAZADO')).status).toBe(400)
     expect(await pago(c.codigo)).toBe('aprobado_simulado')
-    expect(pasarelaFalsa.llamadas.filter((l) => l.metodo === 'POST')).toHaveLength(1)
+    const [cobro] = await cobros(c.codigo)
+    expect(cobro.estado_pago).toBe('APROBADO')
+    expect(cobro.historial).toEqual(['EN_PROCESO', 'APROBADO'])
+    expect(await cobros(c.codigo)).toHaveLength(1)
   })
 
   it('el rechazo lo decide la pasarela', async () => {
     const c = await comprar({ metodo_pago: 'pago_simulado' })
-    const res = await simular(c.codigo, false)
+    const res = await pagar(c.codigo, 'RECHAZADO', { metodo_pago: 'TARJETA_DEBITO' })
     expect(res.status).toBe(200)
-    expect((await res.json()).estado).toBe('RECHAZADO')
+    expect(await res.json()).toMatchObject({ estado: 'RECHAZADO', codigo_respuesta: 'SIM_51', metodo_pago: 'TARJETA_DEBITO' })
     expect(await pago(c.codigo)).toBe('rechazado_simulado')
   })
 
   it('el valor y el cliente salen de la base, no del navegador', async () => {
-    pasarelaFalsa.reiniciar()
     const c = await comprar({ metodo_pago: 'pago_simulado' })
-    await manejarPago(peticion({ codigo: c.codigo, aprobar: true, valor: 1, total_cop: 1 }), deps)
-    const enviado = pasarelaFalsa.llamadas[0]
-    expect(enviado.cuerpo?.valor).toBe(Number((await fila(c.codigo)).total_cop))
-    expect(enviado.cuerpo?.referencia_pago).toBe(c.codigo)
-    expect(enviado.apiKey).toBe('clave-prueba')
+    await pagar(c.codigo, 'APROBADO', { valor: 1, total_cop: 1, cliente: { nombre: 'Otro', correo: 'x@y.co' } })
+    const [cobro] = await cobros(c.codigo)
+    expect(Number(cobro.valor)).toBe(Number((await fila(c.codigo)).total_cop))
+    expect(cobro.nombre).toBe(solicitudBase().nombre)
+    // Pedido sin cuenta: la pasarela exige correo y se usa una dirección que no se entrega.
+    expect(cobro.correo).toBe(`pedido-${c.codigo.toLowerCase()}@carsystem.invalid`)
   })
 
-  it('un fallo temporal se reintenta con la misma clave y no cobra dos veces', async () => {
-    pasarelaFalsa.reiniciar()
-    pasarelaFalsa.fallos = [503, 0]
+  it('un medio o una simulación desconocidos no cobran', async () => {
     const c = await comprar({ metodo_pago: 'pago_simulado' })
-    expect((await simular(c.codigo, true)).status).toBe(200)
-    const posts = pasarelaFalsa.llamadas.filter((l) => l.metodo === 'POST')
-    expect(posts).toHaveLength(3)
-    expect(new Set(posts.map((p) => p.clave)).size).toBe(1)
-    expect(posts[0].clave).toBe((await fila(c.codigo)).pago_idempotency_key)
+    expect((await pagar(c.codigo, 'APROBADO', { metodo_pago: 'EFECTIVO' })).status).toBe(400)
+    expect((await pagar(c.codigo, 'DUPLICADA')).status).toBe(400)
+    expect((await pagar(c.codigo, undefined)).status).toBe(400)
+    expect(await cobros(c.codigo)).toHaveLength(0)
+  })
+
+  it('acepta el formato anterior del navegador (aprobar)', async () => {
+    const c = await comprar({ metodo_pago: 'pago_simulado' })
+    const res = await manejarPago(peticion({ codigo: c.codigo, aprobar: false }), deps)
+    expect((await res.json()).estado).toBe('RECHAZADO')
+  })
+
+  it('una falla temporal del banco se reintenta con la misma clave y cobra una sola vez', async () => {
+    const c = await comprar({ metodo_pago: 'pago_simulado' })
+    const res = await pagar(c.codigo, 'ERROR_TEMPORAL')
+    expect(res.status).toBe(200)
+    expect(await res.json()).toMatchObject({ estado: 'APROBADO', intentos: 2 })
+    const [cobro] = await cobros(c.codigo)
+    expect(cobro.intentos).toBe(2)
+    expect(cobro.historial).toEqual(['EN_PROCESO', 'ERROR', 'EN_PROCESO', 'APROBADO'])
+    const clave = (await fila(c.codigo)).pago_idempotency_key
+    const idem = await como<{ n: number }>(db, servicio, 'select count(*)::int as n from public.pasarela_idempotencia where idempotency_key = $1', [clave])
+    expect(idem.rows[0].n).toBe(1)
     expect(await pago(c.codigo)).toBe('aprobado_simulado')
   })
 
-  it('si la pasarela no responde, el pedido sigue pendiente', async () => {
-    pasarelaFalsa.reiniciar()
-    pasarelaFalsa.fallos = [503, 503, 503, 503]
+  it('si el banco no responde, el pedido sigue pendiente y el reintento repite la petición original', async () => {
     const c = await comprar({ metodo_pago: 'pago_simulado' })
-    expect((await simular(c.codigo, true)).status).toBe(502)
-    expect(await pago(c.codigo)).toBe('pendiente')
-  })
-
-  it('si la respuesta se perdió, se concilia con la pasarela y se cierra el pedido', async () => {
-    pasarelaFalsa.reiniciar()
-    const c = await comprar({ metodo_pago: 'pago_simulado' })
-    // Primer intento: la pasarela cobra pero el pedido no se entera (falla el registro local).
-    const sinRegistro: Dependencias = {
-      ...deps,
-      rpc: (n, a) => (n === 'pasarela_registrar_pago' ? Promise.resolve({ data: null, error: { message: 'caida' } }) : rpc(n, a)),
+    // Dos intentos sin respuesta del banco (504), como si el navegador se hubiera cerrado a mitad del cobro.
+    for (let i = 0; i < 2; i++) {
+      const r = await como<{ r: { status: number } }>(db, servicio, `select public.pasarela_pagar_pedido($1, 'PSE', 'TIMEOUT') as r`, [c.codigo])
+      expect(r.rows[0].r.status).toBe(504)
     }
-    expect((await simular(c.codigo, true, sinRegistro)).status).toBe(502)
     expect(await pago(c.codigo)).toBe('pendiente')
-    // Aunque ahora pida rechazar, la pasarela ya aprobó: manda lo que ella registró.
-    const res = await simular(c.codigo, false)
-    expect((await res.json()).estado).toBe('APROBADO')
+    expect((await fila(c.codigo)).pago_id_transaccion).not.toBeNull()
+    expect((await cobros(c.codigo))[0].estado_pago).toBe('ERROR')
+    // Ahora pide rechazar, pero el banco ya tiene la petición original: se repite tal cual y se resuelve.
+    const res = await pagar(c.codigo, 'RECHAZADO')
+    expect(await res.json()).toMatchObject({ estado: 'APROBADO', intentos: 1 })
+    expect((await cobros(c.codigo))[0].intentos).toBe(3)
     expect(await pago(c.codigo)).toBe('aprobado_simulado')
   })
 
-  it('sin pasarela configurada no se aprueba nada', async () => {
+  it('si se pierde la respuesta, el pedido ya quedó pagado en la base', async () => {
     const c = await comprar({ metodo_pago: 'pago_simulado' })
-    expect((await simular(c.codigo, true, { ...deps, pasarela: undefined })).status).toBe(503)
-    expect(await pago(c.codigo)).toBe('pendiente')
+    const sinRespuesta: Dependencias = {
+      ...deps,
+      rpc: async (n, a) => {
+        const r = await rpc(n, a)
+        return n === 'pasarela_pagar_pedido' ? { data: null, error: { message: 'red caida' } } : r
+      },
+    }
+    expect((await pagar(c.codigo, 'APROBADO', {}, sinRespuesta)).status).toBe(502)
+    expect(await pago(c.codigo)).toBe('aprobado_simulado')
+    expect(await cobros(c.codigo)).toHaveLength(1)
   })
 
-  it('un código inventado falla y ni el anónimo ni el servidor aprueban sin pasarela', async () => {
-    expect((await simular('NOEXISTE0000', true)).status).toBe(400)
-    expect((await como(db, anon, `select public.pasarela_registrar_pago('x', 'APROBADO', null, null)`)).error).toMatch(/permission denied/)
-    expect((await como(db, anon, `select public.pasarela_preparar_pago('x')`)).error).toMatch(/permission denied/)
+  it('un pago pendiente deja el pedido pendiente hasta que gerencia lo confirma', async () => {
+    const c = await comprar({ metodo_pago: 'pago_simulado' })
+    const res = await pagar(c.codigo, 'PENDIENTE', { metodo_pago: 'TARJETA_CREDITO' })
+    expect(res.status).toBe(202)
+    const cuerpo = await res.json()
+    expect(cuerpo).toMatchObject({ estado: 'PENDIENTE', codigo_respuesta: 'SIM_PEND' })
+    expect(await pago(c.codigo)).toBe('pendiente')
+    // Volver a pagar no crea otro cobro: devuelve el estado actual.
+    expect((await (await pagar(c.codigo, 'APROBADO')).json()).estado).toBe('PENDIENTE')
+    expect(await cobros(c.codigo)).toHaveLength(1)
+
+    const conf = await como(db, gerencia, `select public.pasarela_panel_confirmar($1::uuid, 'APROBADO')`, [cuerpo.id_transaccion])
+    expect(conf.error).toBeNull()
+    expect(await pago(c.codigo)).toBe('aprobado_simulado')
+    expect((await pagar(c.codigo, 'APROBADO')).status).toBe(400)
+  })
+
+  it('cancelar un pago pendiente rechaza el pedido', async () => {
+    const c = await comprar({ metodo_pago: 'pago_simulado' })
+    const { id_transaccion } = await (await pagar(c.codigo, 'PENDIENTE')).json()
+    expect((await como(db, dueno, 'select public.pasarela_panel_cancelar($1::uuid)', [id_transaccion])).error).toBeNull()
+    expect(await pago(c.codigo)).toBe('rechazado_simulado')
+    expect((await cobros(c.codigo))[0].estado_pago).toBe('CANCELADO')
+  })
+
+  it('un código inventado falla y nadie aprueba un pedido sin pasar por la pasarela', async () => {
+    expect((await pagar('NOEXISTE0000', 'APROBADO')).status).toBe(400)
+    expect((await como(db, anon, `select public.pasarela_pagar_pedido('x', 'PSE', 'APROBADO')`)).error).toMatch(/permission denied/)
+    expect((await como(db, asesorA, `select public.pasarela_pagar_pedido('x', 'PSE', 'APROBADO')`)).error).toMatch(/permission denied/)
     expect((await como(db, servicio, `select public.simular_pago('x', true)`)).error).toMatch(/permission denied/)
   })
 })

@@ -24,7 +24,6 @@ npx supabase login
 npx supabase link --project-ref <ref>
 npx supabase db push
 npx supabase secrets set IP_HASH_SALT=<cadena-larga> ALLOWED_ORIGINS=http://localhost:5173
-npx supabase secrets set PASARELA_URL=https://<pasarela-publica> PASARELA_API_KEY=<api-key>
 npx supabase functions deploy crear-solicitud
 npx supabase functions deploy consultar-seguimiento
 npx supabase functions deploy pagar
@@ -34,25 +33,19 @@ npm run dev
 
 ## Pasarela de pagos Carsystem Pay
 
-El pago en línea lo confirma y lo cierra la pasarela **Carsystem Pay** (proyecto `payment-gateway`), no la tienda:
+El pago en línea lo procesa la pasarela **Carsystem Pay**, integrada en la base (antes era el servicio aparte `payment-gateway`). Detalle en [`docs/pasarela/`](docs/pasarela/README.md).
 
 ```
-Navegador ──{codigo, aprobar}──▶ Edge Function `pagar` ──X-API-Key + Idempotency-Key──▶ Carsystem Pay
-                                     │  valor y cliente salen de la BD                     │
-                                     ◀────────── estado, id_transaccion ───────────────────┘
-                                     └─▶ pasarela_registrar_pago: pendiente → aprobado / rechazado
+Navegador ──{codigo, metodo_pago, simulacion}──▶ Edge Function `pagar` ──▶ pasarela_pagar_pedido (Postgres)
+                                                   │ reintenta 503/504 con la misma clave        │
+                                                   ◀──── estado, id_transaccion, intentos ───────┘
 ```
 
-- **El valor nunca lo manda el navegador:** la función lo lee de `solicitudes.total_cop`.
-- **No se cobra dos veces:** la clave de idempotencia se guarda en el pedido (`pago_idempotency_key`) y se reutiliza en cada reintento (503/504/202/caída de red). Si la respuesta se perdió, se concilia con `GET /api/payments/reference/:codigo`.
-- **Solo la pasarela cierra el pago:** `simular_pago` ya no se puede ejecutar; el estado cambia solo con lo que devuelve Carsystem Pay. El número de transacción queda en el pedido y se ve en el panel.
-- La pasarela trabaja con su **simulador** (no mueve dinero). Los botones "Autorizar" y "Rechazar" del banco de demostración eligen el resultado del simulador.
-
-Configuración:
-
-1. En la pasarela: `npm run gen:apikey` y pon el `sha256` en `API_KEYS` con rol `integrator`.
-2. En la tienda: la API key en `PASARELA_API_KEY` (secreto de Supabase, o `.env.local` para `npm run demo`). **Nunca** con prefijo `VITE_`.
-3. Las Edge Functions corren en la nube: en despliegue, `PASARELA_URL` debe ser una URL pública (no `localhost`). Con `npm run demo` basta tener la pasarela corriendo en `http://localhost:3000`.
+- **El valor nunca lo manda el navegador:** sale de `solicitudes.total_cop`, igual que el cliente.
+- **No se cobra dos veces:** la clave de idempotencia se crea una vez por pedido (`pago_idempotency_key`) y cada reintento repite la petición original. La referencia del pago (el código del pedido) también es única.
+- **Todo en una transacción:** registrar el cobro, decidirlo y cerrar el pedido se confirman juntos; si se pierde la respuesta, el pedido ya quedó en su estado final.
+- **Simulador, sin dinero real:** el banco de demostración elige aprobar, rechazar, dejar pendiente, una falla temporal o un banco que tarda. No se piden números de tarjeta, claves ni datos de cuenta; la pasarela los rechaza.
+- **Panel → Negocio → Pagos** (gerencia y dueño): indicadores, transacciones por día/semana/mes, historial filtrable, detalle con historial de estados e intentos, confirmación o cancelación de pagos pendientes y exportación CSV sin datos personales.
 
 Crear personal interno (la contraseña se muestra una sola vez y el MFA se configura en el primer ingreso):
 

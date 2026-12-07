@@ -24,10 +24,8 @@ const CUENTAS = {
   'gerencia@demo.local': { id: USUARIOS.gerencia, clave: 'demo', aal: 'aal2' },
 }
 
-// La pasarela Carsystem Pay corre aparte (npm start en su carpeta). Su clave de API va en .env.local
-// sin prefijo VITE_, así que nunca llega al navegador.
+// Variables del servidor (sin prefijo VITE_, nunca llegan al navegador), por ejemplo MAKE_WEBHOOK_URL.
 if (existsSync('.env.local')) process.loadEnvFile('.env.local')
-const PASARELA = { url: process.env.PASARELA_URL || 'http://localhost:3000', apiKey: process.env.PASARELA_API_KEY ?? '' }
 
 const db = await crearBase()
 
@@ -64,6 +62,7 @@ const TIPOS = {
   p_aprobar: 'boolean', p_disponible: 'boolean', p_activo: 'boolean',
   p_version: 'text', p_dataset: 'text', p_filas: 'jsonb', p_excluidas: 'text[]', p_accion: 'text',
   p_roas_simulado: 'numeric', p_eventos: 'jsonb',
+  p_filtros: 'jsonb', p_pagina: 'integer', p_limite: 'integer', p_resultado: 'text',
 }
 
 // Un arreglo JSON se pasa a text[] como literal de Postgres: {"a","b"}.
@@ -85,13 +84,11 @@ const FIRMAS = {
   consumir_limite: 'select public.consumir_limite($1, $2, $3) as r',
   crear_solicitud_publica: 'select public.crear_solicitud_publica($1::jsonb, $2::uuid) as r',
   consultar_seguimiento: 'select public.consultar_seguimiento($1, $2, $3) as r',
-  pasarela_preparar_pago: 'select public.pasarela_preparar_pago($1) as r',
-  pasarela_registrar_pago: 'select public.pasarela_registrar_pago($1, $2, $3::uuid, $4) as r',
+  pasarela_pagar_pedido: 'select public.pasarela_pagar_pedido($1, $2, $3) as r',
 }
 const deps = {
   salt: 'solo-demo-local',
   origenes: [ORIGEN],
-  pasarela: PASARELA,
   obtenerUsuario: async (t) => leerToken(t)?.sub ?? null,
   rpc: async (nombre, args) => {
     const valores = Object.values(args).map((v) => (typeof v === 'object' && v !== null ? JSON.stringify(v) : v))
@@ -226,8 +223,4 @@ spawn(process.execPath, argumentos, {
 
 console.log(`\nDemo lista en ${ORIGEN}\nPanel: ${ORIGEN}/panel  ·  contraseña del personal: demo`)
 console.log(Object.keys(CUENTAS).join('\n'))
-console.log(
-  PASARELA.apiKey
-    ? `Pagos en línea: pasarela Carsystem Pay en ${PASARELA.url}`
-    : 'Aviso: falta PASARELA_API_KEY en .env.local; el pago en línea no funcionará.',
-)
+console.log('Pagos en línea: pasarela Carsystem Pay (simulador dentro de la base). Panel → Negocio → Pagos.')
