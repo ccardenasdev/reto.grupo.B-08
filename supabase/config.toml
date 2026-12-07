@@ -2,11 +2,75 @@ project_id = "carsystem-prototipo"
 
 # Registro abierto solo para clientes. Una cuenta nueva no tiene ningún rol interno.
 [auth]
+site_url = "https://carsystem.site"
+# Los enlaces de los correos vuelven a la app que los pidió: el sitio publicado o la copia local.
+additional_redirect_urls = [
+  "https://carsystem.site/**",
+  "https://www.carsystem.site/**",
+  "http://localhost:5173/**",
+]
 enable_signup = true
+# Las mismas reglas que muestra el formulario (src/lib/auth.ts).
+minimum_password_length = 8
+password_requirements = "lower_upper_letters_digits"
+
+[auth.rate_limit]
+# Correos por hora. Con el SMTP propio ya no aplica el límite de 2 del correo de Supabase.
+email_sent = 30
 
 [auth.email]
 enable_signup = true
-enable_confirmations = false
+# El cliente confirma su correo antes de ingresar. Cambiar de correo exige confirmar en los dos.
+enable_confirmations = true
+double_confirm_changes = true
+# Un correo de confirmación o de contraseña por minuto; los enlaces vencen en 1 hora.
+max_frequency = "1m"
+otp_expiry = 3600
+
+# Correos desde soporte@carsystem.site (Hostinger). La contraseña no va en el repositorio:
+# `supabase config push` la toma de la variable SMTP_PASS del entorno.
+[auth.email.smtp]
+enabled = true
+host = "smtp.hostinger.com"
+port = 465
+user = "soporte@carsystem.site"
+pass = "env(SMTP_PASS)"
+admin_email = "soporte@carsystem.site"
+sender_name = "Carsystem Repuestos"
+
+# Plantillas en español generadas por scripts/plantillas-correo.mjs: los enlaces llevan a /cuenta/verificar con token_hash.
+[auth.email.template.confirmation]
+subject = "Confirma tu correo para activar tu cuenta de Carsystem"
+content_path = "./supabase/templates/confirmacion.html"
+
+[auth.email.template.recovery]
+subject = "Crea una contraseña nueva para tu cuenta de Carsystem"
+content_path = "./supabase/templates/recuperacion.html"
+
+[auth.email.template.email_change]
+subject = "Confirma el cambio de correo de tu cuenta de Carsystem"
+content_path = "./supabase/templates/cambio-correo.html"
+
+# Avisos de seguridad: llegan cuando cambia algo importante de la cuenta.
+[auth.email.notification.password_changed]
+enabled = true
+subject = "Tu contraseña de Carsystem cambió"
+content_path = "./supabase/templates/aviso-contrasena.html"
+
+[auth.email.notification.email_changed]
+enabled = true
+subject = "El correo de tu cuenta de Carsystem cambió"
+content_path = "./supabase/templates/aviso-correo.html"
+
+[auth.email.notification.mfa_factor_enrolled]
+enabled = true
+subject = "Activaste la verificación en dos pasos en Carsystem"
+content_path = "./supabase/templates/aviso-mfa-activada.html"
+
+[auth.email.notification.mfa_factor_unenrolled]
+enabled = true
+subject = "Desactivaste la verificación en dos pasos en Carsystem"
+content_path = "./supabase/templates/aviso-mfa-desactivada.html"
 
 [auth.mfa.totp]
 enroll_enabled = true

@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { consultarSeguimiento, ERROR_SEGUIMIENTO, type ResultadoSeguimiento } from '../lib/api'
 import { ESTADOS, fecha } from '../lib/formato'
 
@@ -21,7 +22,9 @@ export function ResultadoPedido({ r }: { r: ResultadoSeguimiento }) {
 }
 
 export default function Seguimiento() {
-  const [codigo, setCodigo] = useState('')
+  const [params] = useSearchParams()
+  // Desde "Mis pedidos" llega el código; el teléfono se sigue pidiendo para mostrar el estado.
+  const [codigo, setCodigo] = useState(() => (params.get('codigo') ?? '').slice(0, 32))
   const [ultimos4, setUltimos4] = useState('')
   const [resultado, setResultado] = useState<ResultadoSeguimiento | null>(null)
   const [error, setError] = useState(false)
