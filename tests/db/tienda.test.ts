@@ -5,7 +5,7 @@ import type { Dependencias, Rpc } from '../../supabase/functions/_shared/http'
 import { manejarSimularPago } from '../../supabase/functions/_shared/simular-pago'
 import {
   anon, asesorA, bodega, como, coordinadora, crearBase, crearSolicitud, dueno, gerencia,
-  servicio, solicitudBase, type Actor,
+  servicio, solicitudBase, USUARIOS, type Actor,
 } from './harness'
 
 let db: PGlite
@@ -277,6 +277,18 @@ describe('Panel del dueño', () => {
     const r = await como<{ r: unknown }>(db, dueno, 'select public.panel_bandeja() as r')
     expect(r.error).toBeNull()
     expect(JSON.stringify(r.rows[0].r)).not.toContain('3000003131')
+  })
+
+  it('ve la cartera RFM de gerencia; los demás roles internos no', async () => {
+    const r = await como<{ r: { cliente_codigo: string }[] }>(db, dueno, 'select public.gerencia_rfm_cartera() as r')
+    expect(r.error).toBeNull()
+    expect(r.rows[0].r).toHaveLength(10)
+    expect(r.rows[0].r.at(-1)?.cliente_codigo).toBe('CLI-P04')
+    expect((await como(db, gerencia, 'select public.gerencia_rfm_cartera()')).error).toBeNull()
+    for (const a of [asesorA, bodega, coordinadora]) {
+      expect((await como(db, a, 'select public.gerencia_rfm_cartera()')).error).toMatch(/no_autorizado/)
+    }
+    expect((await como(db, { rol: 'authenticated', uid: USUARIOS.dueno, aal: 'aal1' }, 'select public.gerencia_rfm_cartera()')).error).toMatch(/no_autorizado/)
   })
 })
 
