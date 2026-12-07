@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confirma tu cuenta</title>
+</head>
+<body style="margin:0;padding:0;background:#f5f3ee;font-family:Arial,Helvetica,sans-serif;color:#1b1e22;">
+<span style="display:none;max-height:0;overflow:hidden;opacity:0;">Activa tu cuenta de Carsystem Repuestos con un clic.</span>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f3ee;padding:24px 12px;">
+<tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid #d9d5cb;border-radius:12px;">
+<tr><td style="background:#2b3036;padding:20px 28px;border-radius:12px 12px 0 0;">
+<span style="font-size:20px;font-weight:bold;color:#ffffff;">Carsystem</span>
+<span style="font-size:20px;color:#b9bdc2;">Repuestos</span>
+</td></tr>
+<tr><td style="padding:28px;font-size:15px;line-height:1.6;">
+<h1 style="margin:0 0 12px;font-size:22px;line-height:1.3;color:#1b1e22;">Confirma tu cuenta</h1>
+<p style="margin:0 0 12px;">¡Hola! Gracias por crear tu cuenta en Carsystem Repuestos.</p>
+<p style="margin:0 0 12px;">Confirma tu correo <strong>{{ .Email }}</strong> para activarla. Con tu cuenta recibes 5 % de descuento en tu primera compra y ves el estado de tus pedidos.</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0;"><tr><td style="border-radius:8px;background:#c2410c;">
+<a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=email" style="display:inline-block;padding:14px 24px;font-size:16px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:8px;">Confirmar mi cuenta</a>
+</td></tr></table>
+<p style="margin:0 0 4px;font-size:13px;color:#5d636b;">Si el botón no funciona, copia y pega este enlace en tu navegador:</p>
+<p style="margin:0 0 8px;font-size:13px;word-break:break-all;"><a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=email" style="color:#c2410c;">{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=email</a></p>
+<p style="margin:16px 0 0;padding:12px;background:#f5f3ee;border-radius:8px;font-size:13px;color:#5d636b;">El enlace vence en 1 hora y sirve una sola vez. Si no creaste esta cuenta, ignora este correo: no se activará.</p>
+</td></tr>
+<tr><td style="padding:16px 28px;background:#f5f3ee;border-top:1px solid #d9d5cb;border-radius:0 0 12px 12px;font-size:12px;line-height:1.5;color:#5d636b;">
+Carsystem Repuestos · <a href="mailto:soporte@carsystem.site" style="color:#5d636b;">soporte@carsystem.site</a><br>
+Recibes este correo por una acción en tu cuenta de carsystem.site. Prototipo académico del Bootcamp Estud-IA.
+</td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>

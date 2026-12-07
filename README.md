@@ -11,11 +11,13 @@ npm install
 npm run demo
 ```
 
-Abre http://localhost:5173 con las migraciones y funciones reales sobre un Postgres en memoria. El panel está en `/panel`, con las cuentas `dueno@demo.local`, `asesor@demo.local`, `asesor2@demo.local`, `bodega@demo.local`, `coordinadora@demo.local` y `gerencia@demo.local`, todas con contraseña `demo`. El inicio de sesión es simulado y se salta el MFA, y los datos se borran al cerrar.
+Abre http://localhost:5173 con las migraciones y funciones reales sobre un Postgres en memoria. El panel está en `/panel`, con las cuentas `dueno@demo.local`, `asesor@demo.local`, `asesor2@demo.local`, `bodega@demo.local`, `coordinadora@demo.local` y `gerencia@demo.local`, todas con contraseña `demo`. Para el personal, el inicio de sesión es simulado y se salta el MFA. Los datos se borran al cerrar.
+
+Las cuentas de clientes sí recorren el flujo completo: registro, confirmación del correo, recuperación y cambio de contraseña, cambio de correo y verificación en dos pasos con códigos TOTP reales. Los correos no salen: se ven en http://localhost:54399/__demo/correos con su enlace listo para abrir.
 
 ## Cómo ejecutarlo
 
-Requisitos: Node 24 y un proyecto de Supabase dedicado a este prototipo, con el registro público desactivado y TOTP habilitado.
+Requisitos: Node 24 y un proyecto de Supabase dedicado a este prototipo, con TOTP habilitado. El registro está abierto solo para clientes y exige confirmar el correo; el personal se crea con `node scripts/crear-usuario.mjs`.
 
 ```bash
 npm install
@@ -28,8 +30,18 @@ npx supabase functions deploy crear-solicitud
 npx supabase functions deploy consultar-seguimiento
 npx supabase functions deploy pagar
 npx supabase functions delete simular-pago   # solo si quedó desplegada la versión anterior
+SMTP_PASS='<clave-del-correo>' npx supabase config push   # Auth, plantillas y correo; ver "Cuenta de cliente"
 npm run dev
 ```
+
+## Cuenta de cliente
+
+- **Registro:** nombre, teléfono, tipo de cliente, correo y contraseña con confirmación. Las dos contraseñas se pueden ver con el botón del ojo, igual que en el ingreso. La contraseña pide al menos 8 caracteres con mayúscula, minúscula y número (A-Z, a-z, 0-9), la misma regla que aplica Supabase Auth.
+- **Confirmación por correo:** la cuenta no ingresa hasta abrir el enlace. Los datos del registro esperan en `user_metadata` y el perfil se crea al confirmar, con la autorización de datos de esa versión del aviso.
+- **Mi cuenta:** resumen, pedidos con su detalle y enlace al seguimiento, datos editables (nombre, teléfono, tipo y promociones) y seguridad.
+- **Seguridad:** cambio de correo confirmado en las dos direcciones, cambio de contraseña por enlace, cierre de todas las sesiones y verificación en dos pasos (TOTP) que el cliente activa o desactiva. Con la verificación activa, la base solo entrega sus datos y pedidos a una sesión `aal2` (`app.cliente_sesion_valida`).
+- **Recuperar contraseña:** por enlace, con la misma respuesta exista o no la cuenta. Si el cliente tiene MFA, la contraseña nueva también pide el código.
+- **Correos:** salen de `soporte@carsystem.site` por el SMTP de Hostinger, con las plantillas de `supabase/templates/`. Los enlaces llevan a `/cuenta/verificar` y vencen en 1 hora. La clave del buzón nunca va en el repositorio: `config push` la lee de la variable `SMTP_PASS`.
 
 ## Pasarela de pagos Carsystem Pay
 
@@ -116,7 +128,7 @@ Estado a 2026-11-08. **Local** significa probado en Postgres embebido, con 141 d
 - Las pantallas del panel se recorrieron en navegador con la demo local, donde el inicio de sesión es simulado. Falta recorrerlas con Supabase Auth y TOTP reales.
 - El asesor de seguridad de Supabase reporta 1 error por la vista `catalogo_publico` y 15 avisos por funciones `SECURITY DEFINER`. Son decisiones de diseño: la vista expone solo columnas seguras y cada función exige rol con MFA, ambas cosas probadas.
 - WhatsApp funciona con enlaces: el mensaje se abre listo y una persona lo envía. El envío automático requiere la API oficial de WhatsApp Business. Al usar "Confirmar disponibilidad y enviar precio" el estado cambia con el clic, aunque luego no se presione enviar en WhatsApp.
-- El registro de clientes no exige confirmar el correo, para que funcione en la demostración. Con correos inventados alguien podría repetir el 5 %; en operación real debe activarse la confirmación.
+- El registro de clientes exige confirmar el correo, pero una misma persona con varios correos reales podría repetir el 5 % de bienvenida.
 - Las "vistas" del panel son el alcance de las campañas de julio a septiembre. La tienda no mide todavía las visitas a sus propias páginas.
 - El aviso de privacidad tiene campos `[completar]`: NIT, domicilio y canal de atención.
 - Con menos de un trimestre de datos, la comparación contra la línea base en el panel de gerencia es solo ilustrativa, y hoy incluye solicitudes de demostración.

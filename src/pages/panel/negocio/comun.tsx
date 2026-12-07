@@ -40,6 +40,19 @@ const RUTAS = {
   mas: 'M12 5v14M5 12h14',
   quitar: 'M5 7h14M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
   derecha: 'M9 6l6 6-6 6',
+  ojo: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  ojoTachado: 'M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.9 3.8M6.6 6.6C3.9 8.3 2 12 2 12s3.5 7 10 7a10 10 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2',
+  check: 'M5 12.5l4.5 4.5L19 7.5',
+  circulo: 'M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16z',
+  escudo: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4',
+  candado: 'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4',
+  correo: 'M3 6h18v12H3zM3 7l9 6 9-6',
+  usuario: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+  paquete: 'M3 7.5l9-4.5 9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9',
+  salir: 'M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10',
+  copiar: 'M9 9h11v11H9zM5 15H4V4h11v1',
+  etiqueta: 'M3 12V4h8l10 10-8 8zM7.5 7.5h.01',
+  alerta: 'M12 3l10 18H2zM12 10v4M12 17.5h.01',
 } as const
 
 export type NombreIcono = keyof typeof RUTAS
