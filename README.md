@@ -24,11 +24,35 @@ npx supabase login
 npx supabase link --project-ref <ref>
 npx supabase db push
 npx supabase secrets set IP_HASH_SALT=<cadena-larga> ALLOWED_ORIGINS=http://localhost:5173
+npx supabase secrets set PASARELA_URL=https://<pasarela-publica> PASARELA_API_KEY=<api-key>
 npx supabase functions deploy crear-solicitud
 npx supabase functions deploy consultar-seguimiento
-npx supabase functions deploy simular-pago
+npx supabase functions deploy pagar
+npx supabase functions delete simular-pago   # solo si quedó desplegada la versión anterior
 npm run dev
 ```
+
+## Pasarela de pagos Carsystem Pay
+
+El pago en línea lo confirma y lo cierra la pasarela **Carsystem Pay** (proyecto `payment-gateway`), no la tienda:
+
+```
+Navegador ──{codigo, aprobar}──▶ Edge Function `pagar` ──X-API-Key + Idempotency-Key──▶ Carsystem Pay
+                                     │  valor y cliente salen de la BD                     │
+                                     ◀────────── estado, id_transaccion ───────────────────┘
+                                     └─▶ pasarela_registrar_pago: pendiente → aprobado / rechazado
+```
+
+- **El valor nunca lo manda el navegador:** la función lo lee de `solicitudes.total_cop`.
+- **No se cobra dos veces:** la clave de idempotencia se guarda en el pedido (`pago_idempotency_key`) y se reutiliza en cada reintento (503/504/202/caída de red). Si la respuesta se perdió, se concilia con `GET /api/payments/reference/:codigo`.
+- **Solo la pasarela cierra el pago:** `simular_pago` ya no se puede ejecutar; el estado cambia solo con lo que devuelve Carsystem Pay. El número de transacción queda en el pedido y se ve en el panel.
+- La pasarela trabaja con su **simulador** (no mueve dinero). Los botones "Autorizar" y "Rechazar" del banco de demostración eligen el resultado del simulador.
+
+Configuración:
+
+1. En la pasarela: `npm run gen:apikey` y pon el `sha256` en `API_KEYS` con rol `integrator`.
+2. En la tienda: la API key en `PASARELA_API_KEY` (secreto de Supabase, o `.env.local` para `npm run demo`). **Nunca** con prefijo `VITE_`.
+3. Las Edge Functions corren en la nube: en despliegue, `PASARELA_URL` debe ser una URL pública (no `localhost`). Con `npm run demo` basta tener la pasarela corriendo en `http://localhost:3000`.
 
 Crear personal interno (la contraseña se muestra una sola vez y el MFA se configura en el primer ingreso):
 
